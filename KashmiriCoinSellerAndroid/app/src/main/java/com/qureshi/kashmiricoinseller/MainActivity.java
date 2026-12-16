@@ -7,9 +7,11 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.content.Intent;
 import android.net.Uri;
+import android.widget.Toast;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private static final String WHATSAPP_BUSINESS = "com.whatsapp.w4b";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -19,23 +21,34 @@ public class MainActivity extends Activity {
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setDatabaseEnabled(true);
         webView.setWebViewClient(new WebViewClient() {
+            private boolean openExternal(Uri uri) {
+                String scheme = uri.getScheme();
+                if ("file".equals(scheme)) return false;
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                    if ("https".equals(scheme) && uri.getHost() != null &&
+                        (uri.getHost().equals("wa.me") || uri.getHost().equals("api.whatsapp.com"))) {
+                        intent.setPackage(WHATSAPP_BUSINESS);
+                    } else if ("whatsapp".equals(scheme)) {
+                        intent.setPackage(WHATSAPP_BUSINESS);
+                    }
+                    startActivity(intent);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this,
+                        "WhatsApp Business انسٹال نہیں ہے یا کھل نہیں سکا۔", Toast.LENGTH_LONG).show();
+                }
+                return true;
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                if ("file".equals(uri.getScheme())) return false;
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                } catch (Exception ignored) { }
-                return true;
+                return openExternal(request.getUrl());
             }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (url.startsWith("file:///android_asset/")) return false;
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                } catch (Exception ignored) { }
-                return true;
+                return openExternal(Uri.parse(url));
             }
         });
         setContentView(webView);
