@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kashmiri Coin Seller — Kashmiri Coin Seller</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#667085;--line:#e5e9f2;--green:#12805c;--blue:#2457c5;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Nastaliq Urdu",Arial,sans-serif}
+header{background:linear-gradient(120deg,#102b4e,#176b59);color:white;padding:22px 16px}
+.wrap{max-width:1050px;margin:auto;padding:16px}h1{font-size:24px;margin:0 0 6px}header p{margin:0;color:#dce9f2}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 3px 12px #1720330a}
+.metric small{color:var(--muted)}.metric strong{display:block;font-size:26px;margin-top:6px}
+h2{font-size:18px;margin:0 0 12px}.row{display:flex;gap:10px;flex-wrap:wrap}.field{flex:1;min-width:150px}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #d5dbea;border-radius:9px;background:white;font:inherit}
+button{border:0;border-radius:9px;padding:11px 15px;font:inherit;font-weight:650;cursor:pointer;background:var(--blue);color:white}
+button.secondary{background:#eaf0ff;color:#244a9d}button.green{background:var(--green)}button.red{background:#fff0ee;color:var(--red);border:1px solid #f4d2cd}
+button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
+.tablewrap{overflow:auto}.pill{display:inline-block;background:#edf7f2;color:#146747;padding:3px 8px;border-radius:30px;font-size:12px}
+.muted{color:var(--muted);font-size:13px}.empty{text-align:center;color:var(--muted);padding:22px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#e8edf6;color:#334155}.tabs button.active{background:#193c67;color:white}
+.notice{background:#fff8e8;border:1px solid #f2dfad;padding:12px;border-radius:10px;color:#755517;font-size:13px;line-height:1.7}
+footer{padding:18px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:560px){h1{font-size:20px}.wrap{padding:11px}.card{padding:13px}th,td{padding:8px 6px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Kashmiri Coin Seller</h1><p>Kashmiri Coin Seller · کسٹمر خریداری، روزانہ ریکارڈ اور WhatsApp میسج</p></div></header>
+<main class="wrap">
+<div class="grid">
+ <div class="card metric"><small>آج کی نئی خریداری</small><strong id="todayTotal">0</strong><small>PKR</small></div>
+ <div class="card metric"><small>تمام کسٹمرز کا بقایا</small><strong id="outstanding">0</strong><small>PKR</small></div>
+ <div class="card metric"><small>کل کسٹمرز</small><strong id="customerCount">0</strong><small>Customers</small></div>
+</div>
+<div class="tabs">
+ <button class="active" data-tab="entry">خریداری درج کریں</button><button data-tab="customers">کسٹمرز</button><button data-tab="history">روزانہ ہسٹری</button><button data-tab="settings">بیک اپ / سیٹنگ</button>
+</div>
+<section id="entry" class="card panel">
+<h2>نیا خریداری درج کریں</h2>
+<div class="row">
+ <div class="field"><label>کسٹمر منتخب کریں</label><select id="creditCustomer"><option value="">کسٹمر منتخب کریں</option></select></div>
+ <div class="field"><label>خریداری کی رقم (روپے)</label><input id="creditAmount" type="number" min="1" placeholder="مثلاً 1000">
+ <p class="muted">یہاں صرف خریداری کی رقم پاکستانی روپے میں درج کریں، مثلاً 1000۔</p></div>
+</div>
+<label>نوٹ (اختیاری)</label><input id="creditNote" placeholder="مثلاً WM Chat">
+<div class="actions"><button id="addCredit">خریداری محفوظ کریں اور WhatsApp Business کھولیں</button></div>
+<p class="muted">خریداری محفوظ ہونے کے بعد WhatsApp Business کھلے گا۔ میسج بھیجنے کے لیے آپ کو Send دبانا ہوگا۔</p>
+</section>
+<section id="customers" class="card panel" hidden>
+<h2>کسٹمر شامل کریں</h2>
+<div class="row">
+ <div class="field"><label>کسٹمر کا نام</label><input id="customerName" placeholder="نام"></div>
+ <div class="field"><label>WhatsApp نمبر</label><input id="customerPhone" placeholder="مثلاً 923001234567" inputmode="tel"></div>
+</div>
+<p class="muted">نمبر ملک کے کوڈ سمیت درج کریں، + یا خالی جگہ کے بغیر بہتر ہے۔ مثال: 919876543210</p>
+<div class="actions"><button id="addCustomer" class="green">کسٹمر محفوظ کریں</button></div>
+<div class="tablewrap"><table><thead><tr><th>نام</th><th>WhatsApp</th><th>بقایا PKR</th><th>عمل</th></tr></thead><tbody id="customerRows"></tbody></table></div>
+</section>
+<section id="history" class="card panel" hidden>
+<h2>خریداری اور ادائیگی کی ہسٹری</h2>
+<div class="row"><div class="field"><label>تاریخ</label><input type="date" id="historyDate"></div><div class="field"><label>کسٹمر</label><select id="historyCustomer"><option value="">تمام کسٹمرز</option></select></div></div>
+<h2 style="margin-top:18px">منتخب دن کا کسٹمر وار خلاصہ</h2>
+<div class="tablewrap"><table><thead><tr><th>کسٹمر</th><th>آج کی نئی خریداری</th><th>آج کی وصولی</th><th>موجودہ بقایا</th></tr></thead><tbody id="dailyCustomerRows"></tbody></table></div>
+<h2 style="margin-top:18px">مکمل لین دین کی ہسٹری</h2>
+<div class="tablewrap"><table><thead><tr><th>وقت / تاریخ</th><th>کسٹمر</th><th>تفصیل</th><th>PKR</th><th>بقایا بعد میں</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+</section>
+<section id="settings" class="card panel" hidden>
+<h2>بیک اپ اور ڈیٹا</h2>
+<div class="notice">یہ نیا ورژن بالکل خالی ریکارڈ کے ساتھ شروع ہوگا۔ اس میں صرف پاکستانی روپے کا حساب رکھا جائے گا۔ آپ کا ریکارڈ اسی براؤزر/ڈیوائس میں محفوظ رہتا ہے۔ ایپ کا ڈیٹا صاف کرنے یا فون بدلنے سے پہلے بیک اپ ڈاؤن لوڈ کریں۔ WhatsApp میسج آپ کے نمبر سے خودکار طور پر پس منظر میں نہیں جاتا؛ یہ WhatsApp میں تیار ہو کر کھلتا ہے اور آپ Send کرتے ہیں۔ مکمل خودکار میسجنگ کے لیے WhatsApp Business Platform/API اور منظوری درکار ہوتی ہے۔</div>
+<div class="actions"><button id="export" class="green">بیک اپ ڈاؤن لوڈ کریں</button><button id="importBtn" class="secondary">بیک اپ واپس لائیں</button><input type="file" id="importFile" accept="application/json" hidden><button id="clear" class="red">تمام ڈیٹا ختم کریں</button></div>
+</section>
+<footer>Kashmiri Coin Seller · اپنے ڈیٹا کا باقاعدہ بیک اپ رکھیں</footer>
+</main>
+<script>
+const KEY='wm_purchase_credit_fresh_v4';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"customers":[],"entries":[]}');
+const $=id=>document.getElementById(id);
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const dateKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const balance=id=>db.entries.filter(e=>e.customerId===id).reduce((s,e)=>s+(e.type==='credit'?e.amount:-e.amount),0);
+function render(){
+ $('todayTotal').textContent=fmt(db.entries.filter(e=>e.type==='credit'&&dateKey(e.time)===dateKey(new Date())).reduce((s,e)=>s+e.amount,0));
+ $('outstanding').textContent=fmt(db.customers.reduce((s,c)=>s+balance(c.id),0));
+ $('customerCount').textContent=fmt(db.customers.length);
+ const opts='<option value="">کسٹمر منتخب کریں</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+ $('creditCustomer').innerHTML=opts;
+ $('historyCustomer').innerHTML='<option value="">تمام کسٹمرز</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+ $('customerRows').innerHTML=db.customers.length?db.customers.map(c=>`<tr><td>${esc(c.name)}</td><td dir="ltr">${esc(c.phone)}</td><td>${fmt(balance(c.id))}</td><td><button class="secondary" onclick="recordPayment('${c.id}')">ادائیگی درج کریں</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">ابھی کوئی کسٹمر شامل نہیں کیا گیا۔</td></tr>';
+ renderHistory();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderHistory(){
+ const date=$('historyDate').value, cid=$('historyCustomer').value;
+ const rows=db.entries.filter(e=>(!date||dateKey(e.time)===date)&&(!cid||e.customerId===cid)).sort((a,b)=>b.time-a.time);
+ $('historyRows').innerHTML=rows.length?rows.map(e=>{let c=db.customers.find(x=>x.id===e.customerId);return `<tr><td>${new Date(e.time).toLocaleString()}</td><td>${esc(c?.name||'Deleted customer')}</td><td>${e.type==='credit'?'خریداری':'ادائیگی'} ${e.note?'· '+esc(e.note):''}</td><td>${e.type==='credit'?'+':'−'}${fmt(e.amount)}</td><td>${fmt(e.balanceAfter)}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">اس تاریخ کا کوئی ریکارڈ نہیں۔</td></tr>';
+ const day=date||dateKey(new Date());
+ const daily=db.customers.filter(c=>!cid||c.id===cid).map(c=>{const es=db.entries.filter(e=>e.customerId===c.id&&dateKey(e.time)===day);return {c,credit:es.filter(e=>e.type==='credit').reduce((a,e)=>a+e.amount,0),paid:es.filter(e=>e.type==='payment').reduce((a,e)=>a+e.amount,0),bal:balance(c.id)}}).filter(x=>x.credit||x.paid);
+ $('dailyCustomerRows').innerHTML=daily.length?daily.map(x=>`<tr><td>${esc(x.c.name)}</td><td>${fmt(x.credit)}</td><td>${fmt(x.paid)}</td><td>${fmt(x.bal)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">اس دن کوئی کسٹمر لین دین نہیں۔</td></tr>';
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==b.dataset.tab);});
+$('addCustomer').onclick=()=>{let name=$('customerName').value.trim(),phone=$('customerPhone').value.replace(/[^\d]/g,'');if(!name||!phone){alert('کسٹمر کا نام اور WhatsApp نمبر درج کریں۔');return}if(db.customers.some(c=>c.phone===phone)){alert('یہ نمبر پہلے سے موجود ہے۔');return}db.customers.push({id:crypto.randomUUID(),name,phone});$('customerName').value='';$('customerPhone').value='';save();alert('کسٹمر محفوظ ہوگیا۔')};
+$('addCredit').onclick=()=>{let id=$('creditCustomer').value,amount=Math.floor(Number($('creditAmount').value));if(!id||!amount||amount<1){alert('کسٹمر اور درست روپے کی رقم منتخب کریں۔');return}let c=db.customers.find(x=>x.id===id),note=$('creditNote').value.trim();db.entries.push({id:crypto.randomUUID(),customerId:id,type:'credit',amount,note,time:Date.now(),balanceAfter:balance(id)+amount});save();let today=fmt(db.entries.filter(e=>e.customerId===id&&e.type==='credit'&&dateKey(e.time)===dateKey(new Date())).reduce((s,e)=>s+e.amount,0));let total=fmt(balance(id));let msg=`Assalam-o-Alaikum ${c.name}!\n\nAap ne aaj WM Chat se Rs. ${fmt(amount)} ki purchase ki hai.\nAaj ki total purchase: Rs. ${today}\nAap ka total outstanding balance: Rs. ${total}\n\nShukriya — Kashmiri Coin Seller`;let url='https://wa.me/'+c.phone+'?text='+encodeURIComponent(msg);let intent='intent://send?phone='+c.phone+'&text='+encodeURIComponent(msg)+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end';$('creditAmount').value='';$('creditNote').value='';let opened=window.open(intent,'_blank');if(!opened){window.location.href=url;}};
+window.recordPayment=id=>{let c=db.customers.find(x=>x.id===id);let raw=prompt(`${c.name} کی وصول شدہ ادائیگی کتنے پاکستانی روپے وصول ہوئے؟\nموجودہ بقایا: ${fmt(balance(id))}`);if(raw===null)return;let amount=Math.floor(Number(raw));if(!amount||amount<1){alert('درست رقم درج کریں۔');return}if(amount>balance(id)){if(!confirm('یہ ادائیگی موجودہ بقایا سے زیادہ ہے۔ پھر بھی درج کریں؟'))return}db.entries.push({id:crypto.randomUUID(),customerId:id,type:'payment',amount,note:'ادائیگی موصول',time:Date.now(),balanceAfter:balance(id)-amount});save();alert('ادائیگی ریکارڈ ہوگئی۔')};
+$('historyDate').value=dateKey(new Date());$('historyDate').onchange=renderHistory;$('historyCustomer').onchange=renderHistory;
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='WM-Credit-Backup-'+dateKey(new Date())+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.customers)||!Array.isArray(d.entries))throw Error();if(confirm('موجودہ ریکارڈ بیک اپ سے بدل دیا جائے؟')){db=d;save();alert('بیک اپ بحال ہوگیا۔')}}catch{alert('یہ بیک اپ فائل درست نہیں۔')}e.target.value=''};
+$('clear').onclick=()=>{if(confirm('کیا واقعی تمام کسٹمرز اور ریکارڈ ختم کرنا چاہتے ہیں؟ پہلے بیک اپ ضرور بنائیں۔')&&confirm('آخری تصدیق: تمام ڈیٹا مستقل ختم ہوگا۔')){db={customers:[],entries:[]};save()}};
+render();
+</script>
+</body></html>
