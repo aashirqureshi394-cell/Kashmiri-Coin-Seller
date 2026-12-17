@@ -17,6 +17,13 @@ import android.webkit.WebViewClient;
 import android.content.Intent;
 import android.net.Uri;
 import android.widget.Toast;
+import android.webkit.JavascriptInterface;
+import android.content.ContentValues;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import java.io.OutputStream;
+import java.io.IOException;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -70,6 +77,7 @@ public class MainActivity extends Activity {
             }
         });
         webView.getSettings().setDomStorageEnabled(true);
+        webView.addJavascriptInterface(new BackupBridge(), "AndroidBackup");
         webView.getSettings().setDatabaseEnabled(true);
         webView.setWebViewClient(new WebViewClient() {
             private boolean openExternal(Uri uri) {
@@ -104,6 +112,36 @@ public class MainActivity extends Activity {
         });
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private class BackupBridge {
+        @JavascriptInterface
+        public void saveBackup(String fileName, String content) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+                values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                values.put(MediaStore.Downloads.IS_PENDING, 1);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) {
+                    Toast.makeText(MainActivity.this, "بیک اپ محفوظ نہیں ہو سکا۔", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    out.write(content.getBytes("UTF-8"));
+                    values.clear();
+                    values.put(MediaStore.Downloads.IS_PENDING, 0);
+                    getContentResolver().update(uri, values, null, null);
+                    Toast.makeText(MainActivity.this, "بیک اپ Downloads فولڈر میں محفوظ ہو گیا ہے۔", Toast.LENGTH_LONG).show();
+                } catch (Exception e) {
+                    getContentResolver().delete(uri, null, null);
+                    Toast.makeText(MainActivity.this, "بیک اپ محفوظ کرنے میں مسئلہ ہوا۔", Toast.LENGTH_LONG).show();
+                }
+            } else {
+                Toast.makeText(MainActivity.this, "اس Android ورژن پر بیک اپ محفوظ کرنے کا طریقہ دستیاب نہیں۔", Toast.LENGTH_LONG).show();
+            }
+        }
     }
 
     @Override
