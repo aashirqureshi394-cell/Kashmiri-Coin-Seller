@@ -48,9 +48,10 @@ footer{color:#91a8c2}
  <div class="card metric"><small>آج کی نئی خریداری</small><strong id="todayTotal">0</strong><small>PKR</small></div>
  <div class="card metric"><small>تمام کسٹمرز کا بقایا</small><strong id="outstanding">0</strong><small>PKR</small></div>
  <div class="card metric"><small>کل کسٹمرز</small><strong id="customerCount">0</strong><small>Customers</small></div>
+ <div class="card metric"><small>Withdrawal بقایا</small><strong id="withdrawalOutstanding">0</strong><small>PKR</small></div>
 </div>
 <div class="tabs">
- <button class="active" data-tab="entry">خریداری درج کریں</button><button data-tab="customers">کسٹمرز</button><button data-tab="history">روزانہ ہسٹری</button><button data-tab="settings">بیک اپ / سیٹنگ</button>
+ <button class="active" data-tab="entry">خریداری درج کریں</button><button data-tab="customers">کسٹمرز</button><button data-tab="history">روزانہ ہسٹری</button><button data-tab="withdrawals">Withdrawal</button><button data-tab="settings">بیک اپ / سیٹنگ</button>
 </div>
 <section id="entry" class="card panel">
 <h2>نیا خریداری درج کریں</h2>
@@ -81,25 +82,42 @@ footer{color:#91a8c2}
 <h2 style="margin-top:18px">مکمل لین دین کی ہسٹری</h2>
 <div class="tablewrap"><table><thead><tr><th>وقت / تاریخ</th><th>کسٹمر</th><th>تفصیل</th><th>PKR</th><th>بقایا بعد میں</th></tr></thead><tbody id="historyRows"></tbody></table></div>
 </section>
+<section id="withdrawals" class="card panel" hidden>
+<h2>Withdrawal اکاؤنٹس</h2>
+<div class="row"><div class="field"><label>اکاؤنٹ / کسٹمر کا نام</label><input id="wdName" placeholder="نام لازمی"></div><div class="field"><label>WhatsApp نمبر (اختیاری)</label><input id="wdPhone" placeholder="923001234567" inputmode="tel"></div></div>
+<div class="actions"><button id="wdAddAccount" class="green">اکاؤنٹ شامل کریں</button></div>
+<div class="row"><div class="field"><label>اکاؤنٹ منتخب کریں</label><select id="wdAccount"><option value="">اکاؤنٹ منتخب کریں</option></select></div><div class="field"><label>Withdrawal رقم (PKR)</label><input id="wdChargeAmount" type="number" min="1" placeholder="مثلاً 5000"></div></div>
+<label>تفصیل (اختیاری)</label><input id="wdChargeNote" placeholder="مثلاً آج کی Withdrawal">
+<div class="actions"><button id="wdAddCharge">Withdrawal بقایا درج کریں</button></div>
+<h2 style="margin-top:18px">اکاؤنٹس اور بقایا</h2><div class="tablewrap"><table><thead><tr><th>نام</th><th>WhatsApp</th><th>بقایا PKR</th><th>عمل</th></tr></thead><tbody id="wdRows"></tbody></table></div>
+<h2 style="margin-top:18px">Withdrawal ہسٹری</h2><div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>اکاؤنٹ</th><th>تفصیل</th><th>رقم</th><th>بقایا</th></tr></thead><tbody id="wdHistoryRows"></tbody></table></div>
+</section>
 <section id="settings" class="card panel" hidden>
 <h2>بیک اپ اور ڈیٹا</h2>
 <div class="notice">یہ نیا ورژن بالکل خالی ریکارڈ کے ساتھ شروع ہوگا۔ اس میں صرف پاکستانی روپے کا حساب رکھا جائے گا۔ آپ کا ریکارڈ اسی براؤزر/ڈیوائس میں محفوظ رہتا ہے۔ ایپ کا ڈیٹا صاف کرنے یا فون بدلنے سے پہلے بیک اپ ڈاؤن لوڈ کریں۔ WhatsApp میسج آپ کے نمبر سے خودکار طور پر پس منظر میں نہیں جاتا؛ یہ WhatsApp میں تیار ہو کر کھلتا ہے اور آپ Send کرتے ہیں۔ مکمل خودکار میسجنگ کے لیے WhatsApp Business Platform/API اور منظوری درکار ہوتی ہے۔</div>
-<div class="actions"><button id="export" class="green">بیک اپ ڈاؤن لوڈ کریں</button><button id="importBtn" class="secondary">بیک اپ واپس لائیں</button><input type="file" id="importFile" accept="application/json" hidden><button id="clear" class="red">تمام ڈیٹا ختم کریں</button></div>
+<div class="actions"><button id="export" class="green">بیک اپ ڈاؤن لوڈ کریں</button><button id="importBtn" class="secondary">بیک اپ واپس لائیں</button><input type="file" id="importFile" accept="application/json" hidden></div>
 </section>
 <footer>Kashmiri Coin Seller · اپنے ڈیٹا کا باقاعدہ بیک اپ رکھیں</footer>
 </main>
 <script>
 const KEY='wm_purchase_credit_fresh_v4';
 let db=JSON.parse(localStorage.getItem(KEY)||'{"customers":[],"entries":[]}');
+db.withdrawalAccounts=db.withdrawalAccounts||[];db.withdrawalEntries=db.withdrawalEntries||[];
 const $=id=>document.getElementById(id);
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
 const fmt=n=>Number(n||0).toLocaleString('en-US');
 const dateKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const balance=id=>db.entries.filter(e=>e.customerId===id).reduce((s,e)=>s+(e.type==='credit'?e.amount:-e.amount),0);
+function wdBalance(id){return db.withdrawalEntries.filter(e=>e.accountId===id).reduce((sum,e)=>sum+(e.type==='charge'?e.amount:-e.amount),0)}
+window.wdPayout=function(id){var a=db.withdrawalAccounts.find(x=>x.id===id);if(!a)return;var due=wdBalance(id);if(due<=0){alert('اس اکاؤنٹ کا کوئی بقایا نہیں۔');return}var raw=prompt(a.name+' کی کتنی ادائیگی ہوئی؟ موجودہ بقایا: '+fmt(due)+' روپے');if(raw===null)return;var amount=Math.floor(Number(raw));if(!amount||amount<1){alert('درست رقم درج کریں۔');return}if(amount>due&&!confirm('یہ رقم موجودہ بقایا سے زیادہ ہے، پھر بھی درج کریں؟'))return;var remaining=due-amount;db.withdrawalEntries.push({id:crypto.randomUUID(),accountId:id,type:'payout',amount:amount,note:'ادائیگی',time:Date.now(),balanceAfter:remaining});save();var msg='السلام علیکم '+a.name+'!\\n\\nآپ کو '+fmt(amount)+' روپے کی Withdrawal ادائیگی کر دی گئی ہے۔\\nباقی بقایا: '+fmt(remaining)+' روپے۔\\n\\nشکریہ!\\nKashmiri Coin Seller';if(a.phone){if(confirm('ادائیگی محفوظ ہوگئی۔ WhatsApp پر پیغام کھولیں؟'))sendWhatsApp(a.phone,msg)}else alert('ادائیگی محفوظ ہوگئی۔ باقی بقایا: '+fmt(remaining)+' روپے۔')};
 function render(){
  $('todayTotal').textContent=fmt(db.entries.filter(e=>e.type==='credit'&&dateKey(e.time)===dateKey(new Date())).reduce((s,e)=>s+e.amount,0));
  $('outstanding').textContent=fmt(db.customers.reduce((s,c)=>s+balance(c.id),0));
  $('customerCount').textContent=fmt(db.customers.length);
+ $('withdrawalOutstanding').textContent=fmt(db.withdrawalAccounts.reduce((sum,a)=>sum+wdBalance(a.id),0));
+ $('wdAccount').innerHTML='<option value="">اکاؤنٹ منتخب کریں</option>'+db.withdrawalAccounts.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join('');
+ $('wdRows').innerHTML=db.withdrawalAccounts.length?db.withdrawalAccounts.map(a=>'<tr><td>'+esc(a.name)+'</td><td dir="ltr">'+esc(a.phone||'')+'</td><td>'+fmt(wdBalance(a.id))+'</td><td><button class="secondary" onclick="wdPayout(\''+a.id+'\')">ادائیگی / Payout</button></td></tr>').join(''):'<tr><td colspan="4" class="empty">ابھی کوئی Withdrawal اکاؤنٹ نہیں۔</td></tr>';
+ $('wdHistoryRows').innerHTML=db.withdrawalEntries.slice().sort((a,b)=>b.time-a.time).map(e=>{let a=db.withdrawalAccounts.find(x=>x.id===e.accountId);return '<tr><td>'+new Date(e.time).toLocaleString()+'</td><td>'+esc(a?a.name:'Deleted')+'</td><td>'+(e.type==='charge'?'بقایا درج':'Payout')+' '+esc(e.note||'')+'</td><td>'+(e.type==='charge'?'+':'−')+fmt(e.amount)+'</td><td>'+fmt(e.balanceAfter)+'</td></tr>'}).join('')||'<tr><td colspan="5" class="empty">کوئی Withdrawal ہسٹری نہیں۔</td></tr>';
  const opts='<option value="">کسٹمر منتخب کریں</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
  $('creditCustomer').innerHTML=opts;
  $('historyCustomer').innerHTML='<option value="">تمام کسٹمرز</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
@@ -121,11 +139,13 @@ $('addCredit').onclick=()=>{let id=$('creditCustomer').value,amount=Math.floor(N
 function sendWhatsApp(phone,msg){if(!phone){alert('اس کسٹمر کا WhatsApp نمبر درج نہیں ہے۔');return;}const url='https://wa.me/'+String(phone).replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(msg);window.location.href=url;}
 window.sendReminder=id=>{const c=db.customers.find(x=>x.id===id);if(!c)return;const due=balance(id);if(due<=0){alert('اس کسٹمر کا کوئی بقایا نہیں ہے۔');return;}const msg='السلام علیکم '+c.name+'!\n\nآپ کے اکاؤنٹ میں '+fmt(due)+' روپے بقایا ہیں۔ براہِ کرم اپنی ادائیگی کو یقینی بنائیں۔\n\nشکریہ!\nKashmiri Coin Seller';sendWhatsApp(c.phone,msg);};
 window.recordPayment=id=>{let c=db.customers.find(x=>x.id===id);let raw=prompt(`${c.name} کی وصول شدہ ادائیگی کتنے پاکستانی روپے وصول ہوئے؟\nموجودہ بقایا: ${fmt(balance(id))}`);if(raw===null)return;let amount=Math.floor(Number(raw));if(!amount||amount<1){alert('درست رقم درج کریں۔');return}if(amount>balance(id)){if(!confirm('یہ ادائیگی موجودہ بقایا سے زیادہ ہے۔ پھر بھی درج کریں؟'))return}db.entries.push({id:crypto.randomUUID(),customerId:id,type:'payment',amount,note:'ادائیگی موصول',time:Date.now(),balanceAfter:balance(id)-amount});save();alert('ادائیگی ریکارڈ ہوگئی۔')};
+$('wdAddAccount').onclick=function(){var name=$('wdName').value.trim(),phone=$('wdPhone').value.replace(/[^0-9]/g,'');if(!name){alert('اکاؤنٹ کا نام لازمی درج کریں۔');return}db.withdrawalAccounts.push({id:crypto.randomUUID(),name:name,phone:phone});$('wdName').value='';$('wdPhone').value='';save();alert('Withdrawal اکاؤنٹ محفوظ ہوگیا۔')};
+$('wdAddCharge').onclick=function(){var id=$('wdAccount').value,amount=Math.floor(Number($('wdChargeAmount').value));if(!id||!amount||amount<1){alert('اکاؤنٹ اور درست رقم منتخب کریں۔');return}var note=$('wdChargeNote').value.trim();db.withdrawalEntries.push({id:crypto.randomUUID(),accountId:id,type:'charge',amount:amount,note:note,time:Date.now(),balanceAfter:wdBalance(id)+amount});$('wdChargeAmount').value='';$('wdChargeNote').value='';save();alert('Withdrawal بقایا درج ہوگیا۔')};
 $('historyDate').value=dateKey(new Date());$('historyDate').onchange=renderHistory;$('historyCustomer').onchange=renderHistory;
 $('export').onclick=()=>{let fileName='Kashmiri-Coin-Seller-Backup-'+dateKey(new Date())+'.json',content=JSON.stringify(db,null,2);if(window.AndroidBackup&&window.AndroidBackup.saveBackup){window.AndroidBackup.saveBackup(fileName,content)}else{let blob=new Blob([content],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
 $('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.customers)||!Array.isArray(d.entries))throw Error();if(confirm('موجودہ ریکارڈ بیک اپ سے بدل دیا جائے؟')){db=d;save();alert('بیک اپ بحال ہوگیا۔')}}catch{alert('یہ بیک اپ فائل درست نہیں۔')}e.target.value=''};
-$('clear').onclick=()=>{if(confirm('کیا واقعی تمام کسٹمرز اور ریکارڈ ختم کرنا چاہتے ہیں؟ پہلے بیک اپ ضرور بنائیں۔')&&confirm('آخری تصدیق: تمام ڈیٹا مستقل ختم ہوگا۔')){db={customers:[],entries:[]};save()}};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.customers)||!Array.isArray(d.entries))throw Error();d.withdrawalAccounts=d.withdrawalAccounts||[];d.withdrawalEntries=d.withdrawalEntries||[];if(confirm('موجودہ ریکارڈ بیک اپ سے بدل دیا جائے؟')){db=d;save();alert('بیک اپ بحال ہوگیا۔')}}catch{alert('یہ بیک اپ فائل درست نہیں۔')}e.target.value=''};
+
 render();
 </script>
 </body></html>
