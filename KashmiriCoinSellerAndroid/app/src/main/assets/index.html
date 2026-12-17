@@ -109,7 +109,7 @@ const fmt=n=>Number(n||0).toLocaleString('en-US');
 const dateKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const balance=id=>db.entries.filter(e=>e.customerId===id).reduce((s,e)=>s+(e.type==='credit'?e.amount:-e.amount),0);
 function wdBalance(id){return db.withdrawalEntries.filter(e=>e.accountId===id).reduce((sum,e)=>sum+(e.type==='charge'?e.amount:-e.amount),0)}
-var msg=`السلام علیکم ${a.name}!\n\nآپ کا آج ${fmt(amount)} روپے کا Withdrawal ادا کر دیا گیا ہے۔\nآپ کا باقی Withdrawal بقایا: ${fmt(remaining)} روپے۔\n\nآپ کے انتظار اور تعاون کا بہت شکریہ۔\n\nKashmiri Coin Seller`;
+var msg=`*السلام علیکم ${a.name}!*\n\n*آپ کا آج ${fmt(amount)} روپے کا Withdrawal ادا کر دیا گیا ہے۔*\n*آپ کا باقی Withdrawal بقایا: ${fmt(remaining)} روپے۔*\n\n*آپ کے انتظار اور تعاون کا بہت شکریہ۔*\n\n*Kashmiri Coin Seller*`;
 function render(){
  $('todayTotal').textContent=fmt(db.entries.filter(e=>e.type==='credit'&&dateKey(e.time)===dateKey(new Date())).reduce((s,e)=>s+e.amount,0));
  $('outstanding').textContent=fmt(db.customers.reduce((s,c)=>s+balance(c.id),0));
