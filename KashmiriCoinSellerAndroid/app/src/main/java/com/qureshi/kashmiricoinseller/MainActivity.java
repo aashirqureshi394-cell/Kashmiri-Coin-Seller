@@ -1,6 +1,15 @@
 package com.qureshi.kashmiricoinseller;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.text.InputType;
+import android.view.ViewGroup;
+import android.webkit.JsPromptResult;
+import android.webkit.JsResult;
+import android.webkit.WebChromeClient;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.os.Bundle;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
@@ -18,6 +27,48 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         webView = new WebView(this);
         webView.getSettings().setJavaScriptEnabled(true);
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onJsPrompt(WebView view, String url, String message, String defaultValue, JsPromptResult result) {
+                EditText input = new EditText(MainActivity.this);
+                input.setSingleLine(true);
+                input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+                input.setText(defaultValue == null ? "" : defaultValue);
+                input.setSelectAllOnFocus(true);
+                int pad = (int) (20 * getResources().getDisplayMetrics().density);
+                LinearLayout container = new LinearLayout(MainActivity.this);
+                container.setPadding(pad, 0, pad, 0);
+                container.addView(input, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                AlertDialog dialog = new AlertDialog.Builder(MainActivity.this)
+                    .setTitle("ادائیگی درج کریں")
+                    .setMessage(message)
+                    .setView(container)
+                    .setPositiveButton("محفوظ کریں", (d, w) -> result.confirm(input.getText().toString()))
+                    .setNegativeButton("منسوخ", (d, w) -> result.cancel())
+                    .create();
+                dialog.setOnCancelListener(d -> result.cancel());
+                dialog.show();
+                input.requestFocus();
+                return true;
+            }
+
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+                new AlertDialog.Builder(MainActivity.this).setMessage(message)
+                    .setPositiveButton("ٹھیک ہے", (d, w) -> result.confirm())
+                    .setOnCancelListener(d -> result.cancel()).show();
+                return true;
+            }
+
+            @Override
+            public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+                new AlertDialog.Builder(MainActivity.this).setMessage(message)
+                    .setPositiveButton("ہاں", (d, w) -> result.confirm())
+                    .setNegativeButton("نہیں", (d, w) -> result.cancel())
+                    .setOnCancelListener(d -> result.cancel()).show();
+                return true;
+            }
+        });
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setDatabaseEnabled(true);
         webView.setWebViewClient(new WebViewClient() {
