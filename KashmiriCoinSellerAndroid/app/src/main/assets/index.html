@@ -74,6 +74,7 @@ footer{color:#91a8c2}.panel{margin-top:12px}
 </div>
 <p class="muted">Enter the number with country code, without + or spaces. Example: 923001234567</p>
 <div class="actions"><button id="addCustomer" class="green">Save Customer</button></div>
+<label for="customerSearch">Search Customer</label><input id="customerSearch" type="search" placeholder="Search by name or WhatsApp number" autocomplete="off">
 <div class="tablewrap"><table><thead><tr><th>Name</th><th>WhatsApp</th><th>Balance (PKR)</th><th>Actions</th></tr></thead><tbody id="customerRows"></tbody></table></div>
 </section>
 <section id="history" class="card panel" hidden>
@@ -112,6 +113,12 @@ const dateKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMon
 const balance=id=>db.entries.filter(e=>e.customerId===id).reduce((s,e)=>s+(e.type==='credit'?e.amount:-e.amount),0);
 function wdBalance(id){return db.withdrawalEntries.filter(e=>e.accountId===id).reduce((sum,e)=>sum+(e.type==='charge'?e.amount:-e.amount),0)}
 window.wdPayout=function(id){var a=db.withdrawalAccounts.find(x=>x.id===id);if(!a)return;var due=wdBalance(id);if(due<=0){alert('This account has no outstanding balance.');return}var raw=prompt(a.name+'  — Payment amount? Current Balance: '+fmt(due)+' PKR');if(raw===null)return;var amount=Math.floor(Number(raw));if(!amount||amount<1){alert('Please enter a valid amount.');return}if(amount>due&&!confirm('This amount exceeds the current balance. Continue?'))return;var remaining=due-amount;db.withdrawalEntries.push({id:crypto.randomUUID(),accountId:id,type:'payout',amount:amount,note:'Payment',time:Date.now(),balanceAfter:remaining});save();var msg=`*السلام علیکم ${a.name}!*\n\n*آپ کا آج ${fmt(amount)} روپے کا Withdrawal ادا کر دیا گیا ہے۔*\n*آپ کا باقی Withdrawal Outstanding: ${fmt(remaining)} روپے۔*\n\n*آپ کے انتظار اور تعاون کا بہت شکریہ۔*\n\n*Kashmiri Coin Seller*`;if(a.phone){if(confirm('Payment saved. Open the WhatsApp message?'))sendWhatsApp(a.phone,msg)}else alert('Payment saved. Remaining balance: '+fmt(remaining)+' PKR.')};
+function renderCustomerRows(){
+ const q=($('customerSearch')?.value||'').trim().toLocaleLowerCase();
+ const matches=db.customers.filter(c=>c.name.toLocaleLowerCase().includes(q)||String(c.phone||'').includes(q));
+ $('customerRows').innerHTML=matches.length?matches.map(c=>`<tr><td>${esc(c.name)}</td><td dir="ltr">${esc(c.phone)}</td><td>${fmt(balance(c.id))}</td><td><div class="actions"><button class="secondary" onclick="recordPayment('${c.id}')">Record Payment</button><button class="green" onclick="sendReminder('${c.id}')">WhatsApp Reminder</button></div></td></tr>`).join(''):(db.customers.length?'<tr><td colspan="4" class="empty">No matching customers found.</td></tr>':'<tr><td colspan="4" class="empty">No customers added yet.</td></tr>');
+}
+$('customerSearch').addEventListener('input',renderCustomerRows);
 function render(){
  $('todayTotal').textContent=fmt(db.entries.filter(e=>e.type==='credit'&&dateKey(e.time)===dateKey(new Date())).reduce((s,e)=>s+e.amount,0));
  $('outstanding').textContent=fmt(db.customers.reduce((s,c)=>s+balance(c.id),0));
@@ -123,7 +130,7 @@ function render(){
  const opts='<option value="">Select Customer</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
  $('creditCustomer').innerHTML=opts;
  $('historyCustomer').innerHTML='<option value="">All Customers</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
- $('customerRows').innerHTML=db.customers.length?db.customers.map(c=>`<tr><td>${esc(c.name)}</td><td dir="ltr">${esc(c.phone)}</td><td>${fmt(balance(c.id))}</td><td><div class="actions"><button class="secondary" onclick="recordPayment('${c.id}')">Record Payment</button><button class="green" onclick="sendReminder('${c.id}')">WhatsApp Reminder</button></div></td></tr>`).join(''):'<tr><td colspan="4" class="empty">No customers added yet.</td></tr>';
+ renderCustomerRows();
  renderHistory();
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
