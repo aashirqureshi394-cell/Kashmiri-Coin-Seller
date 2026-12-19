@@ -91,7 +91,7 @@ body{padding-bottom:88px}
 /* v1.14 coin inventory and sales */
 .stock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .stock-stat{background:linear-gradient(145deg,#153d60,#081a30);border:1px solid #426789;border-radius:14px;padding:13px}
-.stock-stat small{display:block;color:#c8d9eb;font-size:11px}.stock-stat strong{display:block;color:#ffdc83;font-size:21px;margin-top:5px}
+.stock-stat{min-width:0;overflow:hidden}.stock-stat small{display:block;color:#c8d9eb;font-size:11px}.stock-stat strong{display:block;color:#ffdc83;font-size:clamp(14px,4.5vw,21px);margin-top:5px;overflow-wrap:anywhere;word-break:break-word;line-height:1.25;font-variant-numeric:tabular-nums}
 .rate-info{padding:12px;border:1px solid #896c35;border-radius:13px;background:#302716;color:#f9dfa0;font-size:12px;line-height:1.7}
 select,input{max-width:100%}
 </style>
@@ -117,8 +117,9 @@ select,input{max-width:100%}
 
 <section id="stock" class="card panel" hidden>
 <h2>Add Coin Stock</h2>
-<p class="muted">Enter the coins purchased and the total amount paid in PKR.</p>
-<div class="row"><div class="field"><label>Coins Purchased</label><input id="stockCoins" type="number" min="1" placeholder="e.g. 115000000"></div><div class="field"><label>Total Purchase Cost (PKR)</label><input id="stockCost" type="number" min="1" placeholder="e.g. 29000"></div></div>
+<p class="muted">Enter the coins received from withdrawal. Company cost and selling value are calculated automatically.</p>
+<div class="field"><label>Coins Received</label><input id="stockCoins" type="number" min="1" inputmode="numeric" placeholder="e.g. 1240000"></div>
+<div class="stock-grid"><div class="stock-stat"><small>Company Cost (PKR)</small><strong id="stockCostPreview">0</strong></div><div class="stock-stat"><small>Expected Sale Value (PKR)</small><strong id="stockSalePreview">0</strong></div><div class="stock-stat"><small>Expected Profit (PKR)</small><strong id="stockProfitPreview">0</strong></div><div class="stock-stat"><small>Company Rate</small><strong>280 / 1.24M</strong></div></div>
 <label>Purchase Note (Optional)</label><input id="stockNote" placeholder="Supplier / reference">
 <div class="actions"><button id="addStock" class="green">Save Stock Purchase</button></div>
 <div class="stock-grid"><div class="stock-stat"><small>Available Coin Stock</small><strong id="stockBalance">0</strong></div><div class="stock-stat"><small>Total Purchase Cost</small><strong id="stockTotalCost">0 PKR</strong></div></div>
@@ -198,8 +199,13 @@ const $=id=>document.getElementById(id);
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
 const fmt=n=>Number(n||0).toLocaleString('en-US');
 const COIN_UNIT=1050000;
+const COMPANY_COINS_PER_DOLLAR=1240000;
+const COMPANY_WITHDRAWAL_PKR=280;
+const customerSaleRate=300;
+const companyCostForCoins=coins=>Number(coins||0)/COMPANY_COINS_PER_DOLLAR*COMPANY_WITHDRAWAL_PKR;
+const saleValueForCoins=coins=>Number(coins||0)/COIN_UNIT*customerSaleRate;
 const stockQty=()=>db.stockPurchases.reduce((a,x)=>a+Number(x.coins||0),0)-db.coinSales.reduce((a,x)=>a+Number(x.coins||0),0 );
-const stockCost=()=>db.stockPurchases.reduce((a,x)=>a+Number(x.cost||0),0 );
+const stockCost=()=>db.stockPurchases.reduce((a,x)=>a+Number(x.cost??companyCostForCoins(x.coins)||0),0 );
 const avgCoinCost=()=>{const bought=db.stockPurchases.reduce((a,x)=>a+Number(x.coins||0),0);return bought?stockCost()/bought:0};
 const dateKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const balance=id=>db.entries.filter(e=>e.customerId===id).reduce((s,e)=>s+(e.type==='credit'?e.amount:-e.amount),0);
@@ -216,7 +222,7 @@ function render(){
  $('outstanding').textContent=fmt(db.customers.reduce((s,c)=>s+balance(c.id),0));
  $('customerCount').textContent=fmt(db.customers.length);
  $('withdrawalOutstanding').textContent=fmt(db.withdrawalAccounts.reduce((sum,a)=>sum+wdBalance(a.id),0));
- $('stockBalance').textContent=fmt(stockQty());$('stockTotalCost').textContent=fmt(stockCost())+' PKR';$('coinStockHint').textContent='Available stock: '+fmt(stockQty())+' coins';
+ $('stockBalance').textContent=fmt(stockQty());$('stockTotalCost').textContent=fmt(stockCost())+' PKR';updateStockPreview();$('coinStockHint').textContent='Available stock: '+fmt(stockQty())+' coins';
  $('coinCustomer').innerHTML='<option value=\"\">Select Customer</option>'+db.customers.map(c=>`<option value=\"${c.id}\">${esc(c.name)}</option>`).join('');
  $('stockRows').innerHTML=db.stockPurchases.slice().reverse().map(x=>'<tr><td>'+new Date(x.time).toLocaleDateString()+'</td><td>'+fmt(x.coins)+'</td><td>'+fmt(x.cost)+'</td><td>'+esc(x.note||'')+'</td></tr>').join('')||'<tr><td colspan=\"4\" class=\"empty\">No stock purchases yet.</td></tr>';
  $('coinSalesRows').innerHTML=db.coinSales.slice().reverse().map(x=>'<tr><td>'+new Date(x.time).toLocaleDateString()+'</td><td>'+ (x.type==='cash'?'Cash':'Credit')+'</td><td>'+fmt(x.coins)+'</td><td>'+fmt(x.amount)+'</td><td>'+esc(x.method||'Ledger')+'</td><td>'+fmt(x.profit)+'</td></tr>').join('')||'<tr><td colspan=\"6\" class=\"empty\">No coin sales yet.</td></tr>';
@@ -246,7 +252,9 @@ function showScreen(id){
 }
 document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>showScreen(b.dataset.screen));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showScreen(b.dataset.go));
-$('addStock').onclick=()=>{const coins=Math.floor(Number($('stockCoins').value)),cost=Number($('stockCost').value),note=$('stockNote').value.trim();if(!Number.isSafeInteger(coins)||coins<1||!Number.isFinite(cost)||cost<=0){alert('Enter valid coin quantity and purchase cost.');return}db.stockPurchases.push({id:crypto.randomUUID(),coins,cost,note,time:Date.now()});$('stockCoins').value='';$('stockCost').value='';$('stockNote').value='';save();alert('Stock purchase saved.')};
+$('stockCoins').oninput=updateStockPreview;
+function updateStockPreview(){const coins=Number($('stockCoins').value),cost=companyCostForCoins(coins),sale=saleValueForCoins(coins);$('stockCostPreview').textContent=fmt(cost.toFixed(2));$('stockSalePreview').textContent=fmt(sale.toFixed(2));$('stockProfitPreview').textContent=fmt((sale-cost).toFixed(2))}
+$('addStock').onclick=()=>{const coins=Math.floor(Number($('stockCoins').value)),note=$('stockNote').value.trim();if(!Number.isSafeInteger(coins)||coins<1){alert('Enter a valid coin quantity.');return}const cost=companyCostForCoins(coins);db.stockPurchases.push({id:crypto.randomUUID(),coins,cost,companyRateCoins:COMPANY_COINS_PER_DOLLAR,companyRatePkr:COMPANY_WITHDRAWAL_PKR,saleRateCoins:COIN_UNIT,saleRatePkr:customerSaleRate,note,time:Date.now()});$('stockCoins').value='';$('stockNote').value='';updateStockPreview();save();alert('Stock saved. Company cost and expected selling value calculated automatically.')};
 $('coinSaleType').onchange=()=>{const credit=$('coinSaleType').value==='credit';$('coinCustomerWrap').hidden=!credit;$('coinPaymentWrap').hidden=credit};
 function updateCoinAmount(){const coins=Number($('coinSaleCoins').value),rate=Number($('coinSaleRate').value);$('coinSaleAmount').value=coins>0&&rate>0?(coins/COIN_UNIT*rate).toFixed(2):''}
 $('coinSaleCoins').oninput=updateCoinAmount;$('coinSaleRate').oninput=updateCoinAmount;
