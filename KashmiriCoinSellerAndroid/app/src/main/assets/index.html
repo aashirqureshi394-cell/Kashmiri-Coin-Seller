@@ -105,6 +105,10 @@ select,input{max-width:100%}
  <div class="card metric"><small>Customer Outstanding</small><strong id="outstanding">0</strong><small>PKR</small></div>
  <div class="card metric"><small>Total Customers</small><strong id="customerCount">0</strong><small>Customers</small></div>
  <div class="card metric"><small>Withdrawal Outstanding</small><strong id="withdrawalOutstanding">0</strong><small>PKR</small></div>
+ <div class="card metric"><small>Total Coin Sales</small><strong id="coinRevenue">0</strong><small>PKR</small></div>
+ <div class="card metric"><small>Total Coin Profit</small><strong id="coinProfit">0</strong><small>PKR</small></div>
+ <div class="card metric"><small>Today Coin Profit</small><strong id="todayCoinProfit">0</strong><small>PKR</small></div>
+ <div class="card metric"><small>Remaining Stock Sale Value</small><strong id="remainingSaleValue">0</strong><small>PKR</small></div>
 </div>
 <div class="quick-grid">
 <button class="quick-tile" data-go="sellcoins"><span>🪙</span>Sell Coins</button>
@@ -222,6 +226,8 @@ function render(){
  $('outstanding').textContent=fmt(db.customers.reduce((s,c)=>s+balance(c.id),0));
  $('customerCount').textContent=fmt(db.customers.length);
  $('withdrawalOutstanding').textContent=fmt(db.withdrawalAccounts.reduce((sum,a)=>sum+wdBalance(a.id),0));
+ const totalCoinRevenue=db.coinSales.reduce((sum,x)=>sum+Number(x.amount||0),0),totalCoinProfit=db.coinSales.reduce((sum,x)=>sum+Number(x.profit||0),0),todayCoins=db.coinSales.filter(x=>dateKey(x.time)===dateKey(new Date()));
+ $('coinRevenue').textContent=fmt(totalCoinRevenue.toFixed(2));$('coinProfit').textContent=fmt(totalCoinProfit.toFixed(2));$('todayCoinProfit').textContent=fmt(todayCoins.reduce((sum,x)=>sum+Number(x.profit||0),0).toFixed(2));$('remainingSaleValue').textContent=fmt(saleValueForCoins(stockQty()).toFixed(2));
  $('stockBalance').textContent=fmt(stockQty());$('stockTotalCost').textContent=fmt(stockCost())+' PKR';updateStockPreview();$('coinStockHint').textContent='Available stock: '+fmt(stockQty())+' coins';
  $('coinCustomer').innerHTML='<option value=\"\">Select Customer</option>'+db.customers.map(c=>`<option value=\"${c.id}\">${esc(c.name)}</option>`).join('');
  $('stockRows').innerHTML=db.stockPurchases.slice().reverse().map(x=>'<tr><td>'+new Date(x.time).toLocaleDateString()+'</td><td>'+fmt(x.coins)+'</td><td>'+fmt(x.cost)+'</td><td>'+esc(x.note||'')+'</td></tr>').join('')||'<tr><td colspan=\"4\" class=\"empty\">No stock purchases yet.</td></tr>';
