@@ -198,7 +198,7 @@ select,input{max-width:100%}
 <script>
 const KEY='wm_purchase_credit_fresh_v4';
 let db=JSON.parse(localStorage.getItem(KEY)||'{"customers":[],"entries":[]}');
-db.withdrawalAccounts=db.withdrawalAccounts||[];db.withdrawalEntries=db.withdrawalEntries||[];db.stockPurchases=db.stockPurchases||[];db.coinSales=db.coinSales||[];
+db.withdrawalAccounts=db.withdrawalAccounts||[];db.withdrawalEntries=db.withdrawalEntries||[];db.stockPurchases=db.stockPurchases||[];db.coinSales=db.coinSales||[];db.creditCoinReturns=db.creditCoinReturns||[];
 const $=id=>document.getElementById(id);
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
 const fmt=n=>Number(n||0).toLocaleString('en-US');
@@ -209,7 +209,10 @@ const COMPANY_WITHDRAWAL_PKR=280;
 const customerSaleRate=300;
 const companyCostForCoins=coins=>Number(coins||0)/COMPANY_COINS_PER_DOLLAR*COMPANY_WITHDRAWAL_PKR;
 const saleValueForCoins=coins=>Number(coins||0)/COIN_UNIT*customerSaleRate;
-const stockQty=()=>db.stockPurchases.reduce((a,x)=>a+Number(x.coins||0),0)-db.coinSales.reduce((a,x)=>a+Number(x.coins||0),0 );
+const stockQty=()=>db.stockPurchases.reduce((a,x)=>a+Number(x.coins||0),0)-db.coinSales.reduce((a,x)=>a+Number(x.coins||0),0 )+db.creditCoinReturns.reduce((a,x)=>a+Number(x.coins||0),0);
+const creditCoinsSold=id=>db.coinSales.filter(x=>x.type==='credit'&&x.customerId===id).reduce((a,x)=>a+Number(x.coins||0),0);
+const creditCoinsReturned=id=>db.creditCoinReturns.filter(x=>x.customerId===id).reduce((a,x)=>a+Number(x.coins||0),0);
+const creditCoinsDue=id=>Math.max(0,creditCoinsSold(id)-creditCoinsReturned(id));
 const stockCost=()=>db.stockPurchases.reduce((a,x)=>a+companyCostForCoins(x.coins),0);
 const avgCoinCost=()=>COMPANY_WITHDRAWAL_PKR/COMPANY_COINS_PER_DOLLAR;
 const saleProfit=x=>Number(x.amount||0)-companyCostForCoins(x.coins);
