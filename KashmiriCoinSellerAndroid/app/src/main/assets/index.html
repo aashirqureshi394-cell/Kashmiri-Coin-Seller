@@ -205,7 +205,7 @@ const customerSaleRate=300;
 const companyCostForCoins=coins=>Number(coins||0)/COMPANY_COINS_PER_DOLLAR*COMPANY_WITHDRAWAL_PKR;
 const saleValueForCoins=coins=>Number(coins||0)/COIN_UNIT*customerSaleRate;
 const stockQty=()=>db.stockPurchases.reduce((a,x)=>a+Number(x.coins||0),0)-db.coinSales.reduce((a,x)=>a+Number(x.coins||0),0 );
-const stockCost=()=>db.stockPurchases.reduce((a,x)=>a+Number(x.cost??companyCostForCoins(x.coins)||0),0 );
+const stockCost=()=>db.stockPurchases.reduce((a,x)=>a+Number(x.cost??companyCostForCoins(x.coins)),0 );
 const avgCoinCost=()=>{const bought=db.stockPurchases.reduce((a,x)=>a+Number(x.coins||0),0);return bought?stockCost()/bought:0};
 const dateKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const balance=id=>db.entries.filter(e=>e.customerId===id).reduce((s,e)=>s+(e.type==='credit'?e.amount:-e.amount),0);
