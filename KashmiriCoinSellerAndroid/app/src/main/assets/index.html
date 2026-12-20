@@ -74,6 +74,9 @@ table{min-width:500px}th,td{text-align:left;padding:11px 9px}
 footer{padding:22px 8px;color:#8ea9c5}
 @media(max-width:390px){header h1{font-size:21px}.brandmark{width:68px;height:68px;flex-basis:68px}.metric{padding:12px;min-height:104px}.metric strong{font-size:23px}.tabs button{font-size:12px;min-height:70px}}
 
+/* Ensure hidden controls stay hidden even when layout classes set display:flex/grid. */
+[hidden]{display:none!important}
+
 /* v1.13 reference-style navigation aligned to existing business functions */
 body{padding-bottom:88px}
 .bottom-nav{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:9px 7px calc(9px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#0c2947,#041426);border-top:1px solid #c99b35;box-shadow:0 -8px 25px #0008}
