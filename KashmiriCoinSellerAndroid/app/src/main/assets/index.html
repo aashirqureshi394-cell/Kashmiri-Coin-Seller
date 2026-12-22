@@ -128,6 +128,13 @@ select,input{max-width:100%}
 <div class="stock-grid"><div class="stock-stat"><small>Company Cost (PKR)</small><strong id="stockCostPreview">0</strong></div><div class="stock-stat"><small>Expected Sale Value (PKR)</small><strong id="stockSalePreview">0</strong></div><div class="stock-stat"><small>Expected Profit (PKR)</small><strong id="stockProfitPreview">0</strong></div><div class="stock-stat"><small>Company Rate</small><strong>280 / 1.24M</strong></div></div>
 <label>Purchase Note (Optional)</label><input id="stockNote" placeholder="Supplier / reference">
 <div class="actions"><button id="addStock" class="green">Save Stock Purchase</button></div>
+<h2>My ID Coins (Personal Use)</h2>
+<p class="muted">Coins used on your own ID are deducted from stock only. They are not recorded as a sale or profit.</p>
+<div class="field"><label>Coins Used on My ID</label><input id="myIdCoins" type="number" min="1" inputmode="numeric" placeholder="e.g. 5000000"></div>
+<label>Note (Optional)</label><input id="myIdNote" placeholder="Personal ID / reference">
+<div class="actions"><button id="saveMyIdCoins" class="green">Deduct from Stock</button></div>
+<h2>My ID Usage History</h2>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Coins</th><th>Note</th></tr></thead><tbody id="myIdRows"></tbody></table></div>
 <div class="stock-grid"><div class="stock-stat"><small>Available Coin Stock</small><strong id="stockBalance">0</strong></div><div class="stock-stat"><small>Total Purchase Cost</small><strong id="stockTotalCost">0 PKR</strong></div></div>
 <h2>Stock Purchase History</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Coins</th><th>Cost (PKR)</th><th>Note</th></tr></thead><tbody id="stockRows"></tbody></table></div>
 </section>
@@ -210,7 +217,7 @@ select,input{max-width:100%}
 <script>
 const KEY='wm_purchase_credit_fresh_v4';
 let db=JSON.parse(localStorage.getItem(KEY)||'{"customers":[],"entries":[]}');
-db.withdrawalAccounts=db.withdrawalAccounts||[];db.withdrawalEntries=db.withdrawalEntries||[];db.stockPurchases=db.stockPurchases||[];db.coinSales=db.coinSales||[];db.creditCoinReturns=db.creditCoinReturns||[];db.otherUserWithdrawals=db.otherUserWithdrawals||[];
+db.withdrawalAccounts=db.withdrawalAccounts||[];db.withdrawalEntries=db.withdrawalEntries||[];db.stockPurchases=db.stockPurchases||[];db.coinSales=db.coinSales||[];db.creditCoinReturns=db.creditCoinReturns||[];db.otherUserWithdrawals=db.otherUserWithdrawals||[];db.myIdCoinUses=db.myIdCoinUses||[];
 const $=id=>document.getElementById(id);
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
 const fmt=n=>Number(n||0).toLocaleString('en-US');
@@ -220,7 +227,7 @@ const COMPANY_COINS_PER_DOLLAR=1240000;
 const COMPANY_WITHDRAWAL_PKR=280;
 const customerSaleRate=300;
 const companyCostForCoins=coins=>Number(coins||0)/COMPANY_COINS_PER_DOLLAR*COMPANY_WITHDRAWAL_PKR;const saleValueForCoins=coins=>Number(coins||0)/COIN_UNIT*customerSaleRate;
-const stockQty=()=>db.stockPurchases.reduce((a,x)=>a+Number(x.coins||0),0)-db.coinSales.reduce((a,x)=>a+Number(x.coins||0),0)+db.creditCoinReturns.reduce((a,x)=>a+Number(x.coins||0),0)+db.otherUserWithdrawals.reduce((a,x)=>a+Number(x.netCoinsAdded??x.coins??0),0);
+const stockQty=()=>db.stockPurchases.reduce((a,x)=>a+Number(x.coins||0),0)-db.coinSales.reduce((a,x)=>a+Number(x.coins||0),0)+db.creditCoinReturns.reduce((a,x)=>a+Number(x.coins||0),0)+db.otherUserWithdrawals.reduce((a,x)=>a+Number(x.netCoinsAdded??x.coins??0),0)-db.myIdCoinUses.reduce((a,x)=>a+Number(x.coins||0),0);
 const creditCoinsSold=id=>db.coinSales.filter(x=>x.type==='credit'&&x.customerId===id).reduce((a,x)=>a+Number(x.coins||0),0);
 const creditCoinsReturned=id=>db.creditCoinReturns.filter(x=>x.customerId===id).reduce((a,x)=>a+Number(x.customerCoins??x.coins??0),0);
 const creditCoinsDue=id=>Math.max(0,creditCoinsSold(id)-creditCoinsReturned(id));
@@ -251,6 +258,7 @@ function render(){
  $('otherWdRows').innerHTML=db.otherUserWithdrawals.slice().reverse().map(x=>'<tr><td>'+new Date(x.time).toLocaleString()+'</td><td>'+fmt(x.diamonds)+'</td><td>'+fmt(x.coins)+'</td><td>'+fmt(x.coinsGiven)+'</td><td>'+fmt(x.netCoinsAdded)+'</td><td>'+esc(x.note||'')+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">No other user withdrawals yet.</td></tr>';
  $('coinCustomer').innerHTML='<option value=\"\">Select Customer</option>'+db.customers.filter(c=>!c.archived).map(c=>`<option value=\"${c.id}\">${esc(c.name)}</option>`).join('');
  $('stockRows').innerHTML=db.stockPurchases.slice().reverse().map(x=>'<tr><td>'+new Date(x.time).toLocaleDateString()+'</td><td>'+fmt(x.coins)+'</td><td>'+fmt(x.cost)+'</td><td>'+esc(x.note||'')+'</td></tr>').join('')||'<tr><td colspan=\"4\" class=\"empty\">No stock purchases yet.</td></tr>';
+ $('myIdRows').innerHTML=db.myIdCoinUses.slice().reverse().map(x=>'<tr><td>'+new Date(x.time).toLocaleString()+'</td><td>'+fmt(x.coins)+'</td><td>'+esc(x.note||'')+'</td></tr>').join('')||'<tr><td colspan="3" class="empty">No personal ID usage yet.</td></tr>';
  $('coinSalesRows').innerHTML=db.coinSales.slice().reverse().map(x=>'<tr><td>'+new Date(x.time).toLocaleDateString()+'</td><td>'+ (x.type==='cash'?'Cash':'Credit')+'</td><td>'+fmt(x.coins)+'</td><td>'+fmt(x.amount)+'</td><td>'+esc(x.method||'Ledger')+'</td><td>'+fmtMoney(saleProfit(x))+'</td></tr>').join('')||'<tr><td colspan=\"6\" class=\"empty\">No coin sales yet.</td></tr>';
  $('wdAccount').innerHTML='<option value="">Select Account</option>'+db.withdrawalAccounts.filter(a=>!a.archived).map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join('');
  const activeWd=db.withdrawalAccounts.filter(a=>!a.archived);$('wdRows').innerHTML=activeWd.length?activeWd.map(a=>'<tr><td>'+esc(a.name)+'</td><td dir="ltr">'+esc(a.phone||'')+'</td><td>'+fmt(wdBalance(a.id))+'</td><td><div class="actions"><button class="secondary" onclick="wdPayout(\''+a.id+'\')">Payment / Payout</button>'+(wdBalance(a.id)<=0?'<button class="red" onclick="archiveWithdrawalAccount(\''+a.id+'\')">Delete</button>':'')+'</div></td></tr>').join(''):'<tr><td colspan="4" class="empty">No active withdrawal accounts.</td></tr>';
@@ -282,6 +290,7 @@ document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>showScreen(b.dat
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showScreen(b.dataset.go));
 $('stockCoins').oninput=updateStockPreview;
 function updateStockPreview(){const coins=Number($('stockCoins').value),cost=companyCostForCoins(coins),sale=saleValueForCoins(coins);$('stockCostPreview').textContent=fmt(cost.toFixed(2));$('stockSalePreview').textContent=fmt(sale.toFixed(2));$('stockProfitPreview').textContent=fmt((sale-cost).toFixed(2))}
+$('saveMyIdCoins').onclick=()=>{const coins=Math.floor(Number($('myIdCoins').value)),note=$('myIdNote').value.trim();if(!Number.isSafeInteger(coins)||coins<1){alert('Enter a valid coin quantity.');return}if(coins>stockQty()){alert('Not enough coin stock. Available: '+fmt(stockQty()));return}db.myIdCoinUses.push({id:crypto.randomUUID(),coins,note,time:Date.now()});$('myIdCoins').value='';$('myIdNote').value='';save();alert(fmt(coins)+' coins deducted from stock for your own ID. No sale or profit recorded.');};
 $('addStock').onclick=()=>{const coins=Math.floor(Number($('stockCoins').value)),note=$('stockNote').value.trim();if(!Number.isSafeInteger(coins)||coins<1){alert('Enter a valid coin quantity.');return}const cost=companyCostForCoins(coins);db.stockPurchases.push({id:crypto.randomUUID(),coins,cost,companyRateCoins:COMPANY_COINS_PER_DOLLAR,companyRatePkr:COMPANY_WITHDRAWAL_PKR,saleRateCoins:COIN_UNIT,saleRatePkr:customerSaleRate,note,time:Date.now()});$('stockCoins').value='';$('stockNote').value='';updateStockPreview();save();alert('Stock saved. Company cost and expected selling value calculated automatically.')};
 $('coinSaleType').onchange=()=>{const credit=$('coinSaleType').value==='credit';$('coinCustomerWrap').hidden=!credit;$('coinPaymentWrap').hidden=credit};
 $('creditReturnCustomer').onchange=updateCreditReturnPreview;
@@ -306,7 +315,7 @@ $('wdAddCharge').onclick=function(){var id=$('wdAccount').value,amount=Math.floo
 $('historyDate').value=dateKey(new Date());$('historyDate').onchange=renderHistory;$('historyCustomer').onchange=renderHistory;
 $('export').onclick=()=>{let fileName='Kashmiri-Coin-Seller-Backup-'+dateKey(new Date())+'.json',content=JSON.stringify(db,null,2);if(window.AndroidBackup&&window.AndroidBackup.saveBackup){window.AndroidBackup.saveBackup(fileName,content)}else{let blob=new Blob([content],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
 $('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.customers)||!Array.isArray(d.entries))throw Error();d.withdrawalAccounts=d.withdrawalAccounts||[];d.withdrawalEntries=d.withdrawalEntries||[];d.stockPurchases=d.stockPurchases||[];d.coinSales=d.coinSales||[];d.creditCoinReturns=d.creditCoinReturns||[];d.otherUserWithdrawals=d.otherUserWithdrawals||[];if(confirm('Replace current records with this backup?')){db=d;save();alert('Backup restored successfully.')}}catch{alert('This backup file is invalid.')}e.target.value=''};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.customers)||!Array.isArray(d.entries))throw Error();d.withdrawalAccounts=d.withdrawalAccounts||[];d.withdrawalEntries=d.withdrawalEntries||[];d.stockPurchases=d.stockPurchases||[];d.coinSales=d.coinSales||[];d.creditCoinReturns=d.creditCoinReturns||[];d.otherUserWithdrawals=d.otherUserWithdrawals||[];d.myIdCoinUses=d.myIdCoinUses||[];if(confirm('Replace current records with this backup?')){db=d;save();alert('Backup restored successfully.')}}catch{alert('This backup file is invalid.')}e.target.value=''};
 
 render();showScreen("home");
 </script>
