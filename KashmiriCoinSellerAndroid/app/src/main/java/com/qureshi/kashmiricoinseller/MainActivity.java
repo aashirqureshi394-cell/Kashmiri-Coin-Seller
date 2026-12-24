@@ -26,6 +26,9 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import java.io.OutputStream;
 import java.io.IOException;
+import android.print.PrintManager;
+import android.print.PrintAttributes;
+import android.webkit.WebView;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -98,6 +101,7 @@ public class MainActivity extends Activity {
         });
         webView.getSettings().setDomStorageEnabled(true);
         webView.addJavascriptInterface(new BackupBridge(), "AndroidBackup");
+        webView.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
         webView.getSettings().setDatabaseEnabled(true);
         webView.setWebViewClient(new WebViewClient() {
             private boolean openExternal(Uri uri) {
@@ -132,6 +136,31 @@ public class MainActivity extends Activity {
         });
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private class PrintBridge {
+        @JavascriptInterface
+        public void printHtml(String html) {
+            runOnUiThread(() -> {
+                WebView printView = new WebView(MainActivity.this);
+                printView.getSettings().setJavaScriptEnabled(false);
+                printView.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public void onPageFinished(WebView view, String url) {
+                        PrintManager manager = (PrintManager) getSystemService(PRINT_SERVICE);
+                        if (manager != null) {
+                            manager.print("Customer Statement", view.createPrintDocumentAdapter("Customer Statement"),
+                                new PrintAttributes.Builder()
+                                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                                    .setResolution(new PrintAttributes.Resolution("statement", "Statement", 300, 300))
+                                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                                    .build());
+                        }
+                    }
+                });
+                printView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+            });
+        }
     }
 
     private class BackupBridge {
