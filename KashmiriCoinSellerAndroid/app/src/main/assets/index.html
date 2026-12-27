@@ -220,7 +220,7 @@ select,input{max-width:100%}
 <button class="nav-item" data-screen="history"><span>▥</span>Reports</button>
 <button class="nav-item" data-screen="more"><span>☰</span>More</button>
 </nav>
-<section id="more" class="card panel more-panel" hidden><h2>More</h2><div class="quick-grid"><button class="quick-tile" data-go="entry"><span>🛒</span>New Sale</button><button class="quick-tile" data-go="settings"><span>⚙️</span>Settings & Backup</button></div></section><section id="bida" class="card panel" hidden>
+<section id="more" class="card panel more-panel" hidden><h2>Choose Business Platform</h2><p class="muted">WM اور Bida Live کا ڈیش بورڈ، کسٹمر، اسٹاک، سیل اور حساب الگ الگ ہوگا۔</p><div class="quick-grid"><button class="quick-tile" data-platform="wm"><span>📱</span>WM Business</button><button class="quick-tile" data-platform="bida"><span>🪙</span>Bida Live</button><button class="quick-tile" data-go="settings"><span>⚙️</span>Backup & Settings</button></div></section><section id="bida" class="card panel" hidden>
 <h2>🪙 Bida Live Coin Seller</h2>
 <div class="stock-grid">
 <div class="stock-stat"><small>Bida Live Available Coins</small><strong id="bidaStock">920,000</strong></div>
@@ -249,7 +249,7 @@ const UNDO_KEY=KEY+'_last_deleted_transaction';
 let undoRecord=null;
 try{undoRecord=JSON.parse(localStorage.getItem(UNDO_KEY)||'null')}catch(e){undoRecord=null}
 let db=JSON.parse(localStorage.getItem(KEY)||'{"customers":[],"entries":[]}');
-db.withdrawalAccounts=db.withdrawalAccounts||[];db.withdrawalEntries=db.withdrawalEntries||[];db.stockPurchases=db.stockPurchases||[];db.coinSales=db.coinSales||[];db.creditCoinReturns=db.creditCoinReturns||[];db.otherUserWithdrawals=db.otherUserWithdrawals||[];db.myIdCoinUses=db.myIdCoinUses||[];db.settings=db.settings||{lowStockThreshold:5000000};db.bidaStockPurchases=db.bidaStockPurchases||[{id:"bida-initial-stock-20261227",coins:920000,cost:28000,time:Date.now(),note:"Initial company stock"}];db.bidaSales=db.bidaSales||[];if(!Number.isFinite(Number(db.settings.lowStockThreshold)))db.settings.lowStockThreshold=5000000;
+db.withdrawalAccounts=db.withdrawalAccounts||[];db.withdrawalEntries=db.withdrawalEntries||[];db.stockPurchases=db.stockPurchases||[];db.coinSales=db.coinSales||[];db.creditCoinReturns=db.creditCoinReturns||[];db.otherUserWithdrawals=db.otherUserWithdrawals||[];db.myIdCoinUses=db.myIdCoinUses||[];db.settings=db.settings||{lowStockThreshold:5000000};db.bidaStockPurchases=db.bidaStockPurchases||[{id:"bida-initial-stock-20261227",coins:920000,cost:28000,time:Date.now(),note:"Initial company stock"}];db.bidaSales=db.bidaSales||[];db.bidaCustomers=db.bidaCustomers||[];db.bidaEntries=db.bidaEntries||[];if(!Number.isFinite(Number(db.settings.lowStockThreshold)))db.settings.lowStockThreshold=5000000;
 const $=id=>document.getElementById(id);
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
 const fmt=n=>Number(n||0).toLocaleString('en-US');
@@ -341,14 +341,18 @@ $('bidaSaleType').onchange=()=>{const credit=$('bidaSaleType').value==='credit';
 $('bidaSaleCoins').oninput=updateBidaPreview;
 $('bidaSaveStock').onclick=()=>{const coins=Math.floor(Number($('bidaAddCoins').value)),cost=Number($('bidaAddCost').value);if(!Number.isSafeInteger(coins)||coins<1||!Number.isFinite(cost)||cost<0){alert('Enter valid Coins and company payment.');return}db.bidaStockPurchases.push({id:crypto.randomUUID(),coins,cost,time:Date.now(),note:'Bida Live stock'});$('bidaAddCoins').value='';$('bidaAddCost').value='';save();alert('Bida Live stock saved.')};
 $('bidaSaveSale').onclick=()=>{const coins=Math.floor(Number($('bidaSaleCoins').value)),type=$('bidaSaleType').value,customerId=$('bidaCustomer').value,amount=coins/29;if(!Number.isSafeInteger(coins)||coins<1){alert('Enter valid Coins.');return}if(coins>bidaStockQty()){alert('Not enough Bida Live stock. Available: '+fmt(bidaStockQty()));return}if(type==='credit'&&!customerId){alert('Select a credit customer.');return}const cost=coins/(920000/28000),profit=amount-cost,note=$('bidaNote').value.trim(),method=type==='cash'?$ ('bidaPayment').value:'Credit Ledger',time=Date.now();db.bidaSales.push({id:crypto.randomUUID(),coins,type,customerId:customerId||null,amount,rate:29,cost,profit,method,note,time});if(type==='credit'){db.entries.push({id:crypto.randomUUID(),customerId,type:'credit',amount:Math.round(amount*100)/100,note:'Bida Live coin sale · '+fmt(coins)+' coins'+(note?' · '+note:''),time,balanceAfter:balance(customerId)+amount})}$('bidaSaleCoins').value='';$('bidaNote').value='';save();alert('Bida Live sale saved. '+fmt(coins)+' coins deducted from Bida Live stock.')};
+let activePlatform='wm';
 function showScreen(id){
- $('home').hidden=id!=='home';$('more').hidden=id!=='more';
- ['entry','customers','history','withdrawals','settings','stock','sellcoins','bida'].forEach(x=>$(x).hidden=x!==id);
+ if(id==='bida')activePlatform='bida'; else if(id==='home')activePlatform='wm';
+ const isBida=activePlatform==='bida';
+ $('home').hidden=isBida||id!=='home'; $('more').hidden=isBida||id!=='more';
+ ['entry','customers','history','withdrawals','settings','stock','sellcoins'].forEach(x=>$(x).hidden=isBida||x!==id);
+ $('bida').hidden=!isBida; document.querySelector('.bottom-nav').hidden=isBida;
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('selected',b.dataset.screen===id));
- if(id==='bida')renderBida();window.scrollTo({top:0,behavior:'smooth'});
+ if(isBida)renderBida(); window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>showScreen(b.dataset.screen));
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showScreen(b.dataset.go));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showScreen(b.dataset.go));document.querySelectorAll('[data-platform]').forEach(b=>b.onclick=()=>showScreen(b.dataset.platform==='bida'?'bida':'home'));
 $('stockCoins').oninput=updateStockPreview;
 function updateStockPreview(){const coins=Number($('stockCoins').value),cost=companyCostForCoins(coins),sale=saleValueForCoins(coins);$('stockCostPreview').textContent=fmt(cost.toFixed(2));$('stockSalePreview').textContent=fmt(sale.toFixed(2));$('stockProfitPreview').textContent=fmt((sale-cost).toFixed(2))}
 $('saveMyIdCoins').onclick=()=>{const coins=Math.floor(Number($('myIdCoins').value)),note=$('myIdNote').value.trim();if(!Number.isSafeInteger(coins)||coins<1){alert('Enter a valid coin quantity.');return}if(coins>stockQty()){alert('Not enough coin stock. Available: '+fmt(stockQty()));return}db.myIdCoinUses.push({id:crypto.randomUUID(),coins,note,time:Date.now()});$('myIdCoins').value='';$('myIdNote').value='';save();alert(fmt(coins)+' coins deducted from stock for your own ID. No sale or profit recorded.');};
