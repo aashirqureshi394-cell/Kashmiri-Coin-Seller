@@ -224,18 +224,32 @@ select,input{max-width:100%}
 </nav>
 <section id="more" class="card panel more-panel" hidden><h2>Choose Business Platform</h2><p class="muted">WM اور Bida Live کا ڈیش بورڈ، کسٹمر، اسٹاک، سیل اور حساب الگ الگ ہوگا۔</p><div class="quick-grid"><button class="quick-tile" data-platform="wm"><span>📱</span>WM Business</button><button class="quick-tile" data-platform="bida"><span>🪙</span>Bida Live</button><button class="quick-tile" data-go="settings"><span>⚙️</span>Backup & Settings</button></div></section><section id="bida" class="card panel" hidden>
 <div class="actions" style="margin-bottom:14px"><button type="button" class="secondary" data-platform="wm">← Back to WM Business</button></div>
-<h2>🪙 Bida Live Coin Seller</h2>
+<h2>🪙 Bida Live Dashboard</h2>
+<div class="stock-grid">
+<div class="stock-stat"><small>Total Stock Purchased</small><strong id="bidaTotalStock">920,000</strong></div>
+<div class="stock-stat"><small>Remaining Coins</small><strong id="bidaStock">920,000</strong></div>
+<div class="stock-stat"><small>Total Coins Sold</small><strong id="bidaSold">0</strong></div>
+<div class="stock-stat"><small>Total Sales Value (PKR)</small><strong id="bidaRevenue">0</strong></div>
+<div class="stock-stat"><small>Today's Sales (PKR)</small><strong id="bidaTodaySales">0</strong></div>
+<div class="stock-stat"><small>Today's Profit (PKR)</small><strong id="bidaTodayProfit">0</strong></div>
+<div class="stock-stat"><small>Total Profit (PKR)</small><strong id="bidaReportProfit">0</strong></div>
+<div class="stock-stat"><small>Customer Outstanding (PKR)</small><strong id="bidaReportDue">0</strong></div>
+</div>
+<div class="quick-grid" style="margin:14px 0"><button type="button" class="quick-tile" data-bida-view="stock"><span>📦</span>Add Stock</button><button type="button" class="quick-tile" data-bida-view="sale"><span>🪙</span>Sell Coins</button><button type="button" class="quick-tile" data-bida-view="reports"><span>📊</span>Reports & History</button><button type="button" class="quick-tile" data-bida-view="customers"><span>👥</span>Customer Ledger</button></div>
+<div class="rate-info">Bida Live rate: 29 Coins = 1 PKR. Initial company purchase: 28,000 PKR = 920,000 Coins.</div>
+<div id="bidaStockPanel" hidden>
+<div class="actions"><button type="button" class="secondary" data-bida-view="dashboard">← Back to Bida Dashboard</button></div>
+<h2>Add Bida Live Stock</h2>
 <div class="stock-grid">
 <div class="stock-stat"><small>Bida Live Available Coins</small><strong id="bidaStock">920,000</strong></div>
 <div class="stock-stat"><small>Coins Sold</small><strong id="bidaSold">0</strong></div>
 <div class="stock-stat"><small>Sales Revenue (PKR)</small><strong id="bidaRevenue">0</strong></div>
 <div class="stock-stat"><small>Profit Coins Remaining</small><strong id="bidaProfitCoins">108,000</strong></div>
 </div>
-<div class="rate-info">Bida Live rate: 29 Coins = 1 PKR. Initial company purchase: 28,000 PKR = 920,000 Coins. Cost basis: 812,000 Coins; extra 108,000 Coins are your profit margin.</div>
-<h2 style="margin-top:18px">Add Bida Live Stock</h2>
 <div class="row"><div class="field"><label>Coins Received</label><input id="bidaAddCoins" type="number" min="1" placeholder="Coins received"></div><div class="field"><label>Company Payment (PKR)</label><input id="bidaAddCost" type="number" min="0" step="0.01" placeholder="Purchase cost"></div></div>
 <div class="actions"><button id="bidaSaveStock" class="secondary">Save Bida Stock</button></div>
-<h2 style="margin-top:18px">Sell Bida Live Coins</h2>
+</div>
+<div id="bidaSalePanel" hidden><div class="actions"><button type="button" class="secondary" data-bida-view="dashboard">← Back to Bida Dashboard</button></div><h2>Sell Bida Live Coins</h2>
 <div class="row"><div class="field"><label>Sale Type</label><select id="bidaSaleType"><option value="cash">Cash Sale</option><option value="credit">Credit Sale</option></select></div><div class="field" id="bidaCustomerWrap" hidden><label>Credit Customer</label><select id="bidaCustomer"><option value="">Select Customer</option></select></div></div>
 <label>Coins Sold</label><input id="bidaSaleCoins" type="number" min="1" placeholder="Enter Bida Live Coins">
 <div class="stock-grid"><div class="stock-stat"><small>Customer Pays (PKR)</small><strong id="bidaSaleAmount">0</strong></div><div class="stock-stat"><small>Estimated Profit (PKR)</small><strong id="bidaSaleProfit">0</strong></div></div>
@@ -243,7 +257,9 @@ select,input{max-width:100%}
 <label>Note (Optional)</label><input id="bidaNote" placeholder="Buyer ID / details">
 <p class="muted" id="bidaStockHint">Available: 920,000 Coins</p>
 <div class="actions"><button id="bidaSaveSale" class="green">Save Bida Sale</button></div>
-<h2 style="margin-top:18px">Bida Live Sales History</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Coins</th><th>Type</th><th>Amount (PKR)</th><th>Profit (PKR)</th></tr></thead><tbody id="bidaSalesRows"></tbody></table></div><h2 style="margin-top:18px">Bida Live Customer Ledger (Separate)</h2><div class="row"><div class="field"><label>Customer Name</label><input id="bidaNewCustomerName" placeholder="Bida customer name"></div><div class="field"><label>WhatsApp Number</label><input id="bidaNewCustomerPhone" placeholder="923001234567"></div></div><div class="actions"><button id="bidaAddCustomer" class="green">Add Bida Customer</button></div><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Balance</th><th>Action</th></tr></thead><tbody id="bidaCustomerRows"></tbody></table></div><div class="stock-grid"><div class="stock-stat"><small>Bida Credit Outstanding</small><strong id="bidaReportDue">0</strong></div><div class="stock-stat"><small>Bida Total Profit</small><strong id="bidaReportProfit">0</strong></div></div>
+</div>
+<div id="bidaReportsPanel" hidden><div class="actions"><button type="button" class="secondary" data-bida-view="dashboard">← Back to Bida Dashboard</button></div><h2>Bida Live Sales History & Reports</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Coins</th><th>Type</th><th>Amount (PKR)</th><th>Profit (PKR)</th></tr></thead><tbody id="bidaSalesRows"></tbody></table></div><h2 style="margin-top:18px">Bida Live Customer Ledger (Separate)</h2><div class="row"><div class="field"><label>Customer Name</label><input id="bidaNewCustomerName" placeholder="Bida customer name"></div><div class="field"><label>WhatsApp Number</label><input id="bidaNewCustomerPhone" placeholder="923001234567"></div></div><div class="actions"><button id="bidaAddCustomer" class="green">Add Bida Customer</button></div><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Balance</th><th>Action</th></tr></thead><tbody id="bidaCustomerRows"></tbody></table></div><div class="stock-grid"><div class="stock-stat"><small>Bida Credit Outstanding</small><strong id="bidaReportDue">0</strong></div><div class="stock-stat"><small>Bida Total Profit</small><strong id="bidaReportProfit">0</strong></div></div>
+</div>
 </section><footer>Kashmiri Coin Seller · Keep regular backups of your data</footer>
 </main>
 <script>
@@ -332,6 +348,11 @@ function bidaStockQty(){return db.bidaStockPurchases.reduce((a,x)=>a+Number(x.co
 function renderBida(){
  const stock=bidaStockQty(),sold=db.bidaSales.reduce((a,x)=>a+Number(x.coins||0),0),revenue=db.bidaSales.reduce((a,x)=>a+Number(x.amount||0),0);
  $('bidaStock').textContent=fmt(stock);$('bidaSold').textContent=fmt(sold);$('bidaRevenue').textContent=fmtMoney(revenue);
+ const totalStock=db.bidaStockPurchases.reduce((a,x)=>a+Number(x.coins||0),0);
+ const today=db.bidaSales.filter(x=>dateKey(x.time)===dateKey(Date.now()));
+ $('bidaTotalStock').textContent=fmt(totalStock);
+ $('bidaTodaySales').textContent=fmtMoney(today.reduce((a,x)=>a+Number(x.amount||0),0));
+ $('bidaTodayProfit').textContent=fmtMoney(today.reduce((a,x)=>a+Number(x.profit||0),0));
  const costCoins=db.bidaStockPurchases.reduce((a,x)=>a+Number(x.cost||0)*29,0);
  $('bidaProfitCoins').textContent=fmt(Math.max(0,db.bidaStockPurchases.reduce((a,x)=>a+Number(x.coins||0),0)-costCoins));
  $('bidaStockHint').textContent='Available: '+fmt(stock)+' Coins';
@@ -358,6 +379,13 @@ function showScreen(id){
 }
 document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>showScreen(b.dataset.screen));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showScreen(b.dataset.go));$('bidaAddCustomer').onclick=()=>{const name=$('bidaNewCustomerName').value.trim(),phone=$('bidaNewCustomerPhone').value.replace(/[^0-9]/g,'');if(!name){alert('Enter customer name.');return}if(phone&&db.bidaCustomers.some(c=>c.phone===phone)){alert('This number already exists in Bida Live ledger.');return}db.bidaCustomers.push({id:crypto.randomUUID(),name,phone});$('bidaNewCustomerName').value='';$('bidaNewCustomerPhone').value='';save();alert('Bida Live customer saved separately.')};document.querySelectorAll('[data-platform]').forEach(b=>b.onclick=()=>showScreen(b.dataset.platform==='bida'?'bida':'home'));
+function showBidaView(view){
+ $('bidaStockPanel').hidden=view!=='stock';
+ $('bidaSalePanel').hidden=view!=='sale';
+ $('bidaReportsPanel').hidden=view!=='reports'&&view!=='customers';
+ if(view==='dashboard')renderBida();
+}
+document.querySelectorAll('[data-bida-view]').forEach(b=>b.onclick=()=>showBidaView(b.dataset.bidaView));
 $('stockCoins').oninput=updateStockPreview;
 function updateStockPreview(){const coins=Number($('stockCoins').value),cost=companyCostForCoins(coins),sale=saleValueForCoins(coins);$('stockCostPreview').textContent=fmt(cost.toFixed(2));$('stockSalePreview').textContent=fmt(sale.toFixed(2));$('stockProfitPreview').textContent=fmt((sale-cost).toFixed(2))}
 $('saveMyIdCoins').onclick=()=>{const coins=Math.floor(Number($('myIdCoins').value)),note=$('myIdNote').value.trim();if(!Number.isSafeInteger(coins)||coins<1){alert('Enter a valid coin quantity.');return}if(coins>stockQty()){alert('Not enough coin stock. Available: '+fmt(stockQty()));return}db.myIdCoinUses.push({id:crypto.randomUUID(),coins,note,time:Date.now()});$('myIdCoins').value='';$('myIdNote').value='';save();alert(fmt(coins)+' coins deducted from stock for your own ID. No sale or profit recorded.');};
