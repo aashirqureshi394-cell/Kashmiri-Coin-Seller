@@ -224,6 +224,7 @@ select,input{max-width:100%}
 </nav>
 <section id="more" class="card panel more-panel" hidden><h2>Choose Business Platform</h2><p class="muted">WM اور Bida Live کا ڈیش بورڈ، کسٹمر، اسٹاک، سیل اور حساب الگ الگ ہوگا۔</p><div class="quick-grid"><button class="quick-tile" data-platform="wm"><span>📱</span>WM Business</button><button class="quick-tile" data-platform="bida"><span>🪙</span>Bida Live</button><button class="quick-tile" data-go="settings"><span>⚙️</span>Backup & Settings</button></div></section><section id="bida" class="card panel" hidden>
 <div class="actions" style="margin-bottom:14px"><button type="button" class="secondary" data-platform="wm">← Back to WM Business</button></div>
+<div id="bidaDashboardPanel">
 <h2>🪙 Bida Live Dashboard</h2>
 <div class="stock-grid">
 <div class="stock-stat"><small>Total Stock Purchased</small><strong id="bidaTotalStock">920,000</strong></div>
@@ -235,30 +236,53 @@ select,input{max-width:100%}
 <div class="stock-stat"><small>Total Profit (PKR)</small><strong id="bidaReportProfit">0</strong></div>
 <div class="stock-stat"><small>Customer Outstanding (PKR)</small><strong id="bidaReportDue">0</strong></div>
 </div>
-<div class="quick-grid" style="margin:14px 0"><button type="button" class="quick-tile" data-bida-view="stock"><span>📦</span>Add Stock</button><button type="button" class="quick-tile" data-bida-view="sale"><span>🪙</span>Sell Coins</button><button type="button" class="quick-tile" data-bida-view="reports"><span>📊</span>Reports & History</button><button type="button" class="quick-tile" data-bida-view="customers"><span>👥</span>Customer Ledger</button></div>
-<div class="rate-info">Bida Live rate: 29 Coins = 1 PKR. Initial company purchase: 28,000 PKR = 920,000 Coins.</div><h3>My ID Coins (Bida Live Personal Use)</h3><p class="muted">Coins used on your own Bida ID are deducted from Bida stock only, not counted as a sale or profit.</p><div class="row"><div class="field"><label>Coins used on my Bida ID</label><input id="bidaMyIdCoins" type="number" min="1" inputmode="numeric" placeholder="Enter coins"></div><div class="field"><label>Note (optional)</label><input id="bidaMyIdNote" placeholder="Personal ID / reference"></div></div><div class="actions"><button type="button" id="bidaSaveMyId" class="secondary">Deduct My ID Coins</button><button type="button" id="bidaExport" class="secondary">Export Backup</button></div><h3>My Bida ID Usage History</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Coins</th><th>Note</th><th>Action</th></tr></thead><tbody id="bidaMyIdRows"></tbody></table></div>
+<div class="quick-grid" style="margin:14px 0">
+<button type="button" class="quick-tile" data-bida-view="stock"><span>📦</span>Add Stock</button>
+<button type="button" class="quick-tile" data-bida-view="sale"><span>🪙</span>Sell Coins</button>
+<button type="button" class="quick-tile" data-bida-view="reports"><span>📊</span>Reports & History</button>
+<button type="button" class="quick-tile" data-bida-view="customers"><span>👥</span>Customer Ledger</button>
+</div>
+<div class="rate-info">Bida Live rate: 29 Coins = 1 PKR. Initial company purchase: 28,000 PKR = 920,000 Coins.</div>
+<h3>My ID Coins (Bida Live Personal Use)</h3>
+<p class="muted">Coins used on your own Bida ID are deducted from Bida stock only, not counted as a sale or profit.</p>
+<div class="row"><div class="field"><label>Coins used on my Bida ID</label><input id="bidaMyIdCoins" type="number" min="1" inputmode="numeric" placeholder="Enter coins"></div><div class="field"><label>Note (optional)</label><input id="bidaMyIdNote" placeholder="Personal ID / reference"></div></div>
+<div class="actions"><button type="button" id="bidaSaveMyId" class="secondary">Deduct My ID Coins</button><button type="button" id="bidaExport" class="secondary">Export Backup</button></div>
+<h3>My Bida ID Usage History</h3>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Coins</th><th>Note</th><th>Action</th></tr></thead><tbody id="bidaMyIdRows"></tbody></table></div>
+</div>
 <div id="bidaStockPanel" hidden>
 <div class="actions"><button type="button" class="secondary" data-bida-view="dashboard">← Back to Bida Dashboard</button></div>
 <h2>Add Bida Live Stock</h2>
-<div class="stock-grid">
-<div class="stock-stat"><small>Bida Live Available Coins</small><strong id="bidaStock">920,000</strong></div>
-<div class="stock-stat"><small>Coins Sold</small><strong id="bidaSold">0</strong></div>
-<div class="stock-stat"><small>Sales Revenue (PKR)</small><strong id="bidaRevenue">0</strong></div>
-<div class="stock-stat"><small>Profit Coins Remaining</small><strong id="bidaProfitCoins">108,000</strong></div>
-</div>
+<div class="stock-grid"><div class="stock-stat"><small>Bida Live Available Coins</small><strong id="bidaStockHint">0</strong></div><div class="stock-stat"><small>Total Coins Purchased</small><strong id="bidaStockPurchased">0</strong></div></div>
 <div class="row"><div class="field"><label>Coins Received</label><input id="bidaAddCoins" type="number" min="1" placeholder="Coins received"></div><div class="field"><label>Company Payment (PKR)</label><input id="bidaAddCost" type="number" min="0" step="0.01" placeholder="Purchase cost"></div></div>
-<div class="actions"><button id="bidaSaveStock" class="secondary">Save Bida Stock</button></div>
+<div class="actions"><button id="bidaSaveStock" class="green">Save Bida Stock</button></div>
+<h3>Bida Stock Purchase History</h3>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Coins</th><th>Cost (PKR)</th><th>Note</th></tr></thead><tbody id="bidaStockRows"></tbody></table></div>
 </div>
-<div id="bidaSalePanel" hidden><div class="actions"><button type="button" class="secondary" data-bida-view="dashboard">← Back to Bida Dashboard</button></div><h2>Sell Bida Live Coins</h2>
+<div id="bidaSalePanel" hidden>
+<div class="actions"><button type="button" class="secondary" data-bida-view="dashboard">← Back to Bida Dashboard</button></div>
+<h2>Sell Bida Live Coins</h2>
 <div class="row"><div class="field"><label>Sale Type</label><select id="bidaSaleType"><option value="cash">Cash Sale</option><option value="credit">Credit Sale</option></select></div><div class="field" id="bidaCustomerWrap" hidden><label>Credit Customer</label><select id="bidaCustomer"><option value="">Select Customer</option></select></div></div>
 <label>Coins Sold</label><input id="bidaSaleCoins" type="number" min="1" placeholder="Enter Bida Live Coins">
 <div class="stock-grid"><div class="stock-stat"><small>Customer Pays (PKR)</small><strong id="bidaSaleAmount">0</strong></div><div class="stock-stat"><small>Estimated Profit (PKR)</small><strong id="bidaSaleProfit">0</strong></div></div>
 <div id="bidaPaymentWrap"><label>Payment Method</label><select id="bidaPayment"><option>Cash</option><option>Easypaisa</option><option>JazzCash</option><option>Bank Transfer</option><option>Other</option></select></div>
 <label>Note (Optional)</label><input id="bidaNote" placeholder="Buyer ID / details">
-<p class="muted" id="bidaStockHint">Available: 920,000 Coins</p>
+<p class="muted" id="bidaSaleStockHint">Available: 0 Coins</p>
 <div class="actions"><button id="bidaSaveSale" class="green">Save Bida Sale</button></div>
 </div>
-<div id="bidaReportsPanel" hidden><div class="actions"><button type="button" class="secondary" data-bida-view="dashboard">← Back to Bida Dashboard</button></div><h2>Bida Live Sales History & Reports</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Coins</th><th>Type</th><th>Amount (PKR)</th><th>Profit (PKR)</th><th>Action</th></tr></thead><tbody id="bidaSalesRows"></tbody></table></div><h2 style="margin-top:18px">Bida Live Customer Ledger (Separate)</h2><div class="row"><div class="field"><label>Customer Name</label><input id="bidaNewCustomerName" placeholder="Bida customer name"></div><div class="field"><label>WhatsApp Number</label><input id="bidaNewCustomerPhone" placeholder="923001234567"></div></div><div class="actions"><button id="bidaAddCustomer" class="green">Add Bida Customer</button></div><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Balance</th><th>Action</th></tr></thead><tbody id="bidaCustomerRows"></tbody></table></div><div class="stock-grid"><div class="stock-stat"><small>Bida Credit Outstanding</small><strong id="bidaReportDue">0</strong></div><div class="stock-stat"><small>Bida Total Profit</small><strong id="bidaReportProfit">0</strong></div></div>
+<div id="bidaReportsPanel" hidden>
+<div class="actions"><button type="button" class="secondary" data-bida-view="dashboard">← Back to Bida Dashboard</button></div>
+<h2>Bida Live Sales History & Reports</h2>
+<div class="stock-grid"><div class="stock-stat"><small>Total Sales</small><strong id="bidaReportSalesTotal">0</strong></div><div class="stock-stat"><small>Total Profit</small><strong id="bidaReportProfitDetail">0</strong></div></div>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Coins</th><th>Type</th><th>Amount (PKR)</th><th>Profit (PKR)</th><th>Action</th></tr></thead><tbody id="bidaSalesRows"></tbody></table></div>
+</div>
+<div id="bidaCustomersPanel" hidden>
+<div class="actions"><button type="button" class="secondary" data-bida-view="dashboard">← Back to Bida Dashboard</button></div>
+<h2>Bida Live Customer Ledger</h2>
+<div class="row"><div class="field"><label>Customer Name</label><input id="bidaNewCustomerName" placeholder="Bida customer name"></div><div class="field"><label>WhatsApp Number</label><input id="bidaNewCustomerPhone" placeholder="923001234567"></div></div>
+<div class="actions"><button id="bidaAddCustomer" class="green">Add Bida Customer</button></div>
+<div class="tablewrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Balance</th><th>Action</th></tr></thead><tbody id="bidaCustomerRows"></tbody></table></div>
+<h3>Customer Payments & Outstanding</h3><div class="stock-grid"><div class="stock-stat"><small>Bida Credit Outstanding (PKR)</small><strong id="bidaCustomerDue">0</strong></div></div>
 </div>
 </section><footer>Kashmiri Coin Seller · Keep regular backups of your data</footer>
 </main>
