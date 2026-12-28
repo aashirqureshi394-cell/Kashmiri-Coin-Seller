@@ -109,7 +109,6 @@ public class MainActivity extends Activity {
         webView.getSettings().setDomStorageEnabled(true);
         webView.addJavascriptInterface(new BackupBridge(), "AndroidBackup");
         webView.addJavascriptInterface(new AndroidShareBridge(), "AndroidShare");
-        webView.addJavascriptInterface(new ShareBridge(), "AndroidShare");
         webView.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
         webView.getSettings().setDatabaseEnabled(true);
         webView.setWebViewClient(new WebViewClient() {
@@ -145,31 +144,6 @@ public class MainActivity extends Activity {
         });
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
-    }
-
-    private class ShareBridge {
-        @JavascriptInterface
-        public void sharePaymentScreenshot(String phone, String message) {
-            runOnUiThread(() -> {
-                if (selectedPaymentScreenshot == null) {
-                    Toast.makeText(MainActivity.this, "ادائیگی کا اسکرین شاٹ منتخب نہیں ہوا۔", Toast.LENGTH_LONG).show();
-                    return;
-                }
-                String cleanPhone = phone == null ? "" : phone.replaceAll("[^0-9]", "");
-                Intent send = new Intent(Intent.ACTION_SEND);
-                send.setType("image/*");
-                send.putExtra(Intent.EXTRA_STREAM, selectedPaymentScreenshot);
-                send.putExtra(Intent.EXTRA_TEXT, message == null ? "" : message);
-                if (!cleanPhone.isEmpty()) send.putExtra("jid", cleanPhone + "@s.whatsapp.net");
-                send.setPackage(WHATSAPP_BUSINESS);
-                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                try {
-                    startActivity(send);
-                } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "WhatsApp Business میں تصویر شیئر نہیں ہو سکی۔", Toast.LENGTH_LONG).show();
-                }
-            });
-        }
     }
 
     private class PrintBridge {
