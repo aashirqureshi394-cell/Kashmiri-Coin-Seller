@@ -33,6 +33,7 @@ import android.webkit.WebView;
 public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
+    private Uri selectedPaymentScreenshot;
     private static final int FILE_CHOOSER_REQUEST = 4102;
     private static final String WHATSAPP_BUSINESS = "com.whatsapp.w4b";
 
@@ -48,7 +49,11 @@ public class MainActivity extends Activity {
                 filePathCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("application/json");
+                String mime = "application/json";
+                for (String type : params.getAcceptTypes()) {
+                    if (type != null && type.startsWith("image/")) { mime = "image/*"; break; }
+                }
+                intent.setType(mime);
                 try {
                     startActivityForResult(Intent.createChooser(intent, "بیک اپ فائل منتخب کریں"), FILE_CHOOSER_REQUEST);
                 } catch (Exception e) {
@@ -101,6 +106,7 @@ public class MainActivity extends Activity {
         });
         webView.getSettings().setDomStorageEnabled(true);
         webView.addJavascriptInterface(new BackupBridge(), "AndroidBackup");
+        webView.addJavascriptInterface(new ShareBridge(), "AndroidShare");
         webView.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
         webView.getSettings().setDatabaseEnabled(true);
         webView.setWebViewClient(new WebViewClient() {
@@ -136,6 +142,31 @@ public class MainActivity extends Activity {
         });
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private class ShareBridge {
+        @JavascriptInterface
+        public void sharePaymentScreenshot(String phone, String message) {
+            runOnUiThread(() -> {
+                if (selectedPaymentScreenshot == null) {
+                    Toast.makeText(MainActivity.this, "ادائیگی کا اسکرین شاٹ منتخب نہیں ہوا۔", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                String cleanPhone = phone == null ? "" : phone.replaceAll("[^0-9]", "");
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("image/*");
+                send.putExtra(Intent.EXTRA_STREAM, selectedPaymentScreenshot);
+                send.putExtra(Intent.EXTRA_TEXT, message == null ? "" : message);
+                if (!cleanPhone.isEmpty()) send.putExtra("jid", cleanPhone + "@s.whatsapp.net");
+                send.setPackage(WHATSAPP_BUSINESS);
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try {
+                    startActivity(send);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "WhatsApp Business میں تصویر شیئر نہیں ہو سکی۔", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
     }
 
     private class PrintBridge {
@@ -200,6 +231,7 @@ public class MainActivity extends Activity {
                 Uri[] results = null;
                 if (resultCode == RESULT_OK && data != null && data.getData() != null) {
                     results = new Uri[]{data.getData()};
+                    selectedPaymentScreenshot = data.getData();
                 }
                 filePathCallback.onReceiveValue(results);
                 filePathCallback = null;
