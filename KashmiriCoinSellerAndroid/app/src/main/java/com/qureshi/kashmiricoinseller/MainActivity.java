@@ -17,6 +17,8 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.content.Intent;
+import android.content.ClipData;
+import android.util.Base64;
 import android.net.Uri;
 import android.widget.Toast;
 import android.webkit.JavascriptInterface;
@@ -106,6 +108,7 @@ public class MainActivity extends Activity {
         });
         webView.getSettings().setDomStorageEnabled(true);
         webView.addJavascriptInterface(new BackupBridge(), "AndroidBackup");
+        webView.addJavascriptInterface(new AndroidShareBridge(), "AndroidShare");
         webView.addJavascriptInterface(new ShareBridge(), "AndroidShare");
         webView.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
         webView.getSettings().setDatabaseEnabled(true);
@@ -190,6 +193,59 @@ public class MainActivity extends Activity {
                     }
                 });
                 printView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+            });
+        }
+    }
+
+    private class AndroidShareBridge {
+        @JavascriptInterface
+        public void sharePaymentScreenshot(String base64, String mimeType, String fileName, String phone, String message) {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                    Toast.makeText(MainActivity.this, "Screenshot sharing needs Android 10 or newer.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                Uri imageUri = null;
+                try {
+                    byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                    String safeName = (fileName == null || fileName.trim().isEmpty()) ? "withdrawal-payment.jpg" : fileName.replaceAll("[^A-Za-z0-9._-]", "_");
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Images.Media.DISPLAY_NAME, "KCS-" + System.currentTimeMillis() + "-" + safeName);
+                    values.put(MediaStore.Images.Media.MIME_TYPE, (mimeType == null || !mimeType.startsWith("image/")) ? "image/jpeg" : mimeType);
+                    values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/KashmiriCoinSeller");
+                    values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                    imageUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                    if (imageUri == null) throw new IOException("Could not create image");
+                    try (OutputStream out = getContentResolver().openOutputStream(imageUri)) {
+                        if (out == null) throw new IOException("Could not open image");
+                        out.write(bytes);
+                    }
+                    values.clear();
+                    values.put(MediaStore.Images.Media.IS_PENDING, 0);
+                    getContentResolver().update(imageUri, values, null, null);
+
+                    Intent share = new Intent(Intent.ACTION_SEND);
+                    share.setType((mimeType == null || !mimeType.startsWith("image/")) ? "image/jpeg" : mimeType);
+                    share.putExtra(Intent.EXTRA_STREAM, imageUri);
+                    share.putExtra(Intent.EXTRA_TEXT, message == null ? "" : message);
+                    share.setClipData(ClipData.newUri(getContentResolver(), "Withdrawal payment screenshot", imageUri));
+                    share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    share.setPackage(WHATSAPP_BUSINESS);
+                    try {
+                        startActivity(share);
+                    } catch (Exception noBusinessWhatsApp) {
+                        share.setPackage("com.whatsapp");
+                        try {
+                            startActivity(share);
+                        } catch (Exception noWhatsApp) {
+                            share.setPackage(null);
+                            startActivity(Intent.createChooser(share, "ادائیگی کا اسکرین شاٹ شیئر کریں"));
+                        }
+                    }
+                } catch (Exception e) {
+                    if (imageUri != null) getContentResolver().delete(imageUri, null, null);
+                    Toast.makeText(MainActivity.this, "اسکرین شاٹ WhatsApp پر شیئر نہیں ہو سکا۔", Toast.LENGTH_LONG).show();
+                }
             });
         }
     }
